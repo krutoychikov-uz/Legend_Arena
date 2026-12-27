@@ -138,6 +138,7 @@ function renderProfile() {
       return `
         <div class="mini-slot" onclick="switchTab('collection')">
           <div class="stars" style="font-size:10px">${LegendArt.stars(card.hero.rarity)}</div>
+${LegendArt.renderHeroSVG(card.hero)}
           <div style="font-weight:800;font-size:13px;margin:4px 0;">${card.hero.name}</div>
           <div style="font-size:10px;color:#94a3b8;">${card.hero.element} • Lv.${card.card_level}</div>
           <div style="font-size:11px;color:#38bdf8;font-weight:700;margin-top:4px;">PWR ${card.power}</div>
@@ -206,6 +207,7 @@ function renderCollection() {
       return `
         <div class="mini-slot" data-card-id="${c.card_id}">
           <div style="font-size:10px;color:#38bdf8;font-weight:800;">SLOT ${slot}</div>
+${LegendArt.renderHeroSVG(c.hero)}
           <div style="font-weight:800;font-size:13px;margin:3px 0;">${c.hero.name}</div>
           <div class="stars" style="font-size:10px">${LegendArt.stars(c.hero.rarity)}</div>
           <div style="font-size:10px;color:#94a3b8;">PWR ${c.power}</div>
