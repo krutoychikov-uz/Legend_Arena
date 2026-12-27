@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager, suppress
 from app.config import get_settings
 from bot.main import run_bot
 
-from contextlib import asyncconextmanager
+from contextlib import asynccontextmanager
 from pathlib import Path
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
