@@ -40,7 +40,7 @@ async def start_training_battle(
     if not slots:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Select at least 1 hero for your Arena squad first.",
+            detail="Avval jamoaga kamida 1 qahramon qo‘shing.",
         )
 
     team_tuples = [(s.slot_index, s.player_card, s.player_card.hero) for s in slots]

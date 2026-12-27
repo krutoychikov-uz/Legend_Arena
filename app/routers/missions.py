@@ -48,7 +48,7 @@ async def claim_mission_reward(
 ):
     player, _ = auth_ctx
     if mission_code not in DAILY_MISSIONS:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Unknown mission.")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Noma’lum topshiriq.")
 
     day = today_utc_str()
     await ensure_daily_missions(db, player.id)
@@ -64,13 +64,13 @@ async def claim_mission_reward(
     if mission is None or mission.progress < mission.target:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Mission objective is not yet complete.",
+            detail="Topshiriq hali bajarilmagan.",
         )
 
     if mission.claimed:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Mission reward has already been claimed today.",
+            detail="Mukofot bugun olingan.",
         )
 
     cfg = DAILY_MISSIONS[mission_code]

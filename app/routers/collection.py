@@ -50,7 +50,7 @@ async def update_team(
     if len(set(payload.card_ids)) != len(payload.card_ids):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Each team slot must contain a distinct hero card.",
+            detail="Har bir o‘ringa boshqa qahramon qo‘ying.",
         )
 
     cards_res = await db.execute(
@@ -66,7 +66,7 @@ async def update_team(
     if len(owned_cards) != len(payload.card_ids):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="One or more selected cards do not belong to your collection.",
+            detail="Tanlangan kartalardan biri sizniki emas.",
         )
 
     await db.execute(delete(TeamSlot).where(TeamSlot.player_id == player.id))

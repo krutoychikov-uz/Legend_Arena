@@ -6,8 +6,8 @@ from app.services.progression import compute_card_stats
 TRAINING_TIERS: dict[str, dict] = {
     "tier_1": {
         "code": "tier_1",
-        "name": "Drone Skirmish",
-        "subtitle": "Academy Training Bots",
+        "name": "Dronlar to‘qnashuvi",
+        "subtitle": "Akademiya mashq botlari",
         "recommended_power": 190,
         "reward_coins": 65,
         "reward_xp": 35,
@@ -19,8 +19,8 @@ TRAINING_TIERS: dict[str, dict] = {
     },
     "tier_2": {
         "code": "tier_2",
-        "name": "Cyber Enforcers",
-        "subtitle": "Sector 7 Tactical Squad",
+        "name": "Kiber nazoratchilar",
+        "subtitle": "7-sektor taktik jamoasi",
         "recommended_power": 320,
         "reward_coins": 115,
         "reward_xp": 65,
@@ -32,8 +32,8 @@ TRAINING_TIERS: dict[str, dict] = {
     },
     "tier_3": {
         "code": "tier_3",
-        "name": "Apex Phantoms",
-        "subtitle": "Holographic Legend Masters",
+        "name": "Oliy sharpalar",
+        "subtitle": "Gologramma afsona ustalari",
         "recommended_power": 490,
         "reward_coins": 190,
         "reward_xp": 110,
@@ -171,9 +171,9 @@ def simulate_battle(
 
             target.hp = max(0, target.hp - dmg)
 
-            action_label = f"used {actor.ability_name}" if is_ability else "attacked"
-            crit_tag = " CRITICAL!" if is_crit else ""
-            msg = f"{actor.name} {action_label} on {target.name} for {dmg} DMG!{crit_tag}"
+            action_label = f"{actor.ability_name} qo‘lladi" if is_ability else "hujum qildi"
+            crit_tag = " KRITIK!" if is_crit else ""
+            msg = f"{actor.name} {action_label}: {target.name} — {dmg} zarar!{crit_tag}"
 
             events.append(
                 {
