@@ -5,22 +5,22 @@ from app.models import MissionProgress
 
 DAILY_MISSIONS: dict[str, dict] = {
     "daily_win_1": {
-        "title": "First Strike",
-        "description": "Win 1 Automated Arena Battle today.",
+        "title": "Ilk zarba",
+        "description": "Bugun arenada 1 marta g‘alaba qozoning.",
         "target": 1,
         "reward_coins": 120,
         "reward_xp": 50,
     },
     "daily_summon_1": {
-        "title": "Aether Summoner",
-        "description": "Open 1 Hero Capsule today.",
+        "title": "Aether chaqiruvchisi",
+        "description": "Bugun 1 ta qahramon kapsulasini oching.",
         "target": 1,
         "reward_coins": 100,
         "reward_xp": 40,
     },
     "daily_battle_3": {
-        "title": "Arena Grinder",
-        "description": "Complete 3 Arena Battles today.",
+        "title": "Arena jangchisi",
+        "description": "Bugun arenada 3 ta jang o‘tkazing.",
         "target": 3,
         "reward_coins": 200,
         "reward_xp": 80,

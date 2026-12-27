@@ -28,7 +28,7 @@ async def open_capsule(
     cost = cfg["cost"]
 
     if player.coins < cost:
-        raise ValueError("Not enough coins to open this capsule.")
+        raise ValueError("Kapsulani ochish uchun tanga yetarli emas.")
 
     player.coins -= cost
 
