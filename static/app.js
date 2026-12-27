@@ -149,6 +149,7 @@ function renderProfile() {
   // Profile tab
   document.getElementById("profile-display-name").textContent = p.display_name;
   document.getElementById("profile-username").textContent = `@${p.username}`;
+if (tg?.initDataUnsafe?.user?.photo_url) document.getElementById("profile-avatar").innerHTML = "<img src='" + tg.initDataUnsafe.user.photo_url + "' style='width:100%;height:100%;border-radius:50%;object-fit:cover'>";
   document.getElementById("prof-level").textContent = p.level;
   document.getElementById("prof-coins").textContent = p.coins;
   document.getElementById("prof-wins").textContent = p.wins;
