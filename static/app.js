@@ -1,5 +1,7 @@
 const tg = window.Telegram?.WebApp || null;
-
+console.log("Telegram mavjud:", !!tg);
+console.log("initData mavjud:", !!tg?.initData);
+console.log("initData uzunligi:", tg?.initData?.length || 0);
 const state = {
   profile: null,
   collection: [],
