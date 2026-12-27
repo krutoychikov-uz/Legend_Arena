@@ -1,4 +1,10 @@
-from contextlib import asynccontextmanager
+import asyncio
+from contextlib import asynccontextmanager, suppress
+
+from app.config import get_settings
+from bot.main import run_bot
+
+from contextlib import asyncconextmanager
 from pathlib import Path
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -8,7 +14,6 @@ from fastapi.staticfiles import StaticFiles
 from app.database import AsyncSessionLocal, Base, engine
 from app.routers import arena, collection, gacha, leaderboard, missions, profile
 from app.seed import seed_heroes
-
 BASE_DIR = Path(__file__).resolve().parent.parent
 STATIC_DIR = BASE_DIR / "static"
 
@@ -17,9 +22,25 @@ STATIC_DIR = BASE_DIR / "static"
 async def lifespan(_app: FastAPI):
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
+
     async with AsyncSessionLocal() as session:
         await seed_heroes(session)
-    yield
+
+    settings = get_settings()
+    bot_task = None
+
+    if settings.BOT_TOKEN and settings.BOT_TOKEN != "DEV_BOT_TOKEN":
+        bot_task = asyncio.create_task(run_bot())
+    else:
+        print("Telegram bot skipped: BOT_TOKEN is not configured.")
+
+    try:
+        yield
+    finally:
+        if bot_task:
+            bot_task.cancel()
+            with suppress(asyncio.CancelledError):
+                await bot_task
 
 
 app = FastAPI(title="LEGEND ARENA API", version="1.0.0", lifespan=lifespan)

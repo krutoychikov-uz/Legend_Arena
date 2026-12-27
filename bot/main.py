@@ -66,28 +66,27 @@ async def handle_help(message: Message) -> None:
         parse_mode="HTML",
     )
 
-
 async def run_bot() -> None:
     if not settings.BOT_TOKEN or settings.BOT_TOKEN == "DEV_BOT_TOKEN":
-        raise RuntimeError("Please set a valid BOT_TOKEN in .env before starting the bot.")
+        raise RuntimeError("Please set a valid BOT_TOKEN.")
 
-    bot = Bot(token=settings.BOT_TOKEN)
-
-    if settings.WEBAPP_URL.startswith("https://"):
-        try:
-            await bot.set_chat_menu_button(
-                menu_button=MenuButtonWebApp(
-                    text="Play Arena",
-                    web_app=WebAppInfo(url=settings.WEBAPP_URL),
+    async with Bot(token=settings.BOT_TOKEN) as bot:
+        if settings.WEBAPP_URL.startswith("https://"):
+            try:
+                await bot.set_chat_menu_button(
+                    menu_button=MenuButtonWebApp(
+                        text="Play Arena",
+                        web_app=WebAppInfo(url=settings.WEBAPP_URL),
+                    )
                 )
-            )
-            logger.info("Configured WebApp menu button -> %s", settings.WEBAPP_URL)
-        except Exception as exc:
-            logger.warning("Could not set menu button automatically: %s", exc)
+                logger.info("Configured WebApp menu button -> %s", settings.WEBAPP_URL)
+            except Exception as exc:
+                logger.warning("Could not set menu button automatically: %s", exc)
 
-    logger.info("Starting LEGEND ARENA aiogram 3 bot...")
-    await dp.start_polling(bot)
+        logger.info("Starting LEGEND ARENA Telegram bot...")
+        await dp.start_polling(bot)
 
 
 if __name__ == "__main__":
     asyncio.run(run_bot())
+
