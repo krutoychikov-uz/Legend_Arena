@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>LEGEND ARENA</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="cosmos-bg"></div>
+
+  <!-- Top HUD -->
+  <header class="top-hud">
+    <div class="brand-cluster">
+      <div class="brand-emblem">⚡</div>
+      <div>
+        <div class="brand-title">LEGEND ARENA</div>
+        <div class="brand-sub" id="hud-username">Neo-Aetheris</div>
+      </div>
+    </div>
+    <div class="hud-stats">
+      <div class="hud-pill level-pill">
+        <span class="pill-label">LV</span>
+        <span id="hud-level">1</span>
+      </div>
+      <div class="hud-pill coin-pill">
+        <span class="coin-dot">◆</span>
+        <span id="hud-coins">300</span>
+      </div>
+    </div>
+  </header>
+
+  <div id="dev-banner" class="dev-banner hidden">
+    DEV BROWSER MODE — Simulated Local Player
+  </div>
+
+  <!-- Main Content -->
+  <main class="main-stage">
+    <!-- HOME TAB -->
+    <section id="tab-home" class="tab-panel active">
+      <div class="hero-banner glass-card">
+        <div class="banner-top">
+          <div>
+            <span class="badge-neon">SEASON 1: AETHER SPIRE</span>
+            <h1 class="banner-heading">Forge Your Legend</h1>
+            <p class="banner-desc">Summon 1★–5★ anime Guardians and dominate the Training Arena.</p>
+          </div>
+          <div class="power-ring">
+            <span class="power-ring-label">SQUAD PWR</span>
+            <strong id="home-squad-power">0</strong>
+          </div>
+        </div>
+        <div class="xp-wrap">
+          <div class="xp-meta">
+            <span>Guardian Level <strong id="home-level">1</strong></span>
+            <span id="home-xp-text">0 / 100 XP</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill xp-fill" id="home-xp-bar" style="width: 0%"></div>
+          </div>
+        </div>
+        <div class="banner-actions">
+          <button class="btn btn-primary" data-nav="arena">⚔️ Enter Arena</button>
+          <button class="btn btn-ghost" id="btn-home-leaderboard">🏆 Leaderboard</button>
+        </div>
+      </div>
+
+      <!-- Active Squad Preview -->
+      <div class="section-header">
+        <h2>Active Squad (3 Heroes)</h2>
+        <button class="link-btn" data-nav="collection">Edit Squad →</button>
+      </div>
+      <div id="home-squad-grid" class="squad-mini-grid"></div>
+
+      <!-- Capsule Summon Chamber -->
+      <div class="section-header">
+        <h2>Aether Capsule Chamber</h2>
+        <span class="sub-hint">Duplicates boost Hero Level!</span>
+      </div>
+      <div class="capsule-grid">
+        <div class="capsule-card glass-card">
+          <div class="capsule-orb standard-orb">✦</div>
+          <h3>Standard Capsule</h3>
+          <p class="capsule-odds">1★–5★ Heroes • Balanced Odds</p>
+          <button class="btn btn-blue btn-full" id="btn-summon-standard">
+            Summon • ◆ 100
+          </button>
+        </div>
+        <div class="capsule-card glass-card elite-border">
+          <div class="capsule-orb elite-orb">✧</div>
+          <h3>Prismatic Elite</h3>
+          <p class="capsule-odds">Guaranteed 2★+ • Boosted 4★–5★</p>
+          <button class="btn btn-gold btn-full" id="btn-summon-elite">
+            Summon • ◆ 250
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- COLLECTION TAB -->
+    <section id="tab-collection" class="tab-panel">
+      <div class="section-header">
+        <h2>Squad Formation</h2>
+        <span class="sub-hint" id="collection-count">0 / 15 Heroes</span>
+      </div>
+      <div id="team-slots-bar" class="team-slots-bar glass-card"></div>
+
+      <div class="filter-row" id="rarity-filters">
+        <button class="filter-chip active" data-rarity="all">All</button>
+        <button class="filter-chip" data-rarity="5">5★</button>
+        <button class="filter-chip" data-rarity="4">4★</button>
+        <button class="filter-chip" data-rarity="3">3★</button>
+        <button class="filter-chip" data-rarity="2">2★</button>
+        <button class="filter-chip" data-rarity="1">1★</button>
+      </div>
+
+      <div id="collection-grid" class="cards-grid"></div>
+    </section>
+
+    <!-- WORLDS TAB -->
+    <section id="tab-worlds" class="tab-panel">
+      <div class="worlds-hero">
+        <span class="badge-neon">MULTIVERSE DIRECTORY</span>
+        <h1>Explore Worlds</h1>
+        <p>Discover separate universes. Build teams and master different battle styles.</p>
+      </div>
+      <div class="worlds-summary"><strong>16</strong><span>world concepts planned</span><small>New worlds can be added in updates</small></div>
+      <div id="worlds-grid" class="worlds-grid"></div>
+      <p class="worlds-note">Franchise worlds are currently concepts for planning only. Official characters, names, logos and artwork require permission from their rights holders. The playable prototype starts with original LEGEND ORIGIN heroes.</p>
+    </section>
+
+    <!-- ARENA TAB -->
+    <section id="tab-arena" class="tab-panel">
+      <div class="segmented-control glass-card">
+        <button class="seg-btn active" id="seg-battle-btn">⚔️ Training Battle</button>
+        <button class="seg-btn" id="seg-rank-btn">🏆 Leaderboard</button>
+      </div>
+
+      <div id="arena-battle-view">
+        <div class="section-header">
+          <h2>Select Training Opponent</h2>
+          <span class="sub-hint">Automated 3v3 Combat</span>
+        </div>
+        <div id="tiers-list" class="tiers-list"></div>
+
+        <!-- Live Battle Stage -->
+        <div id="battle-stage" class="battle-stage glass-card hidden">
+          <div class="battle-stage-head">
+            <span id="battle-stage-title">Arena Combat</span>
+            <button class="chip-btn" id="btn-speed-toggle">1x Speed</button>
+          </div>
+          <div class="combatants-grid">
+            <div class="team-col" id="battle-player-units"></div>
+            <div class="vs-badge">VS</div>
+            <div class="team-col" id="battle-enemy-units"></div>
+          </div>
+          <div id="battle-feed" class="battle-feed"></div>
+          <div id="battle-summary" class="battle-summary hidden"></div>
+        </div>
+      </div>
+
+      <div id="arena-leaderboard-view" class="hidden">
+        <div class="section-header">
+          <h2>Neo-Aetheris Rankings</h2>
+          <button class="link-btn" id="btn-refresh-leaderboard">↻ Refresh</button>
+        </div>
+        <div id="leaderboard-list" class="leaderboard-list"></div>
+      </div>
+    </section>
+
+    <!-- MISSIONS TAB -->
+    <section id="tab-missions" class="tab-panel">
+      <div class="section-header">
+        <h2>Daily Missions</h2>
+        <span class="sub-hint">Resets 00:00 UTC</span>
+      </div>
+      <div id="missions-list" class="missions-list"></div>
+    </section>
+
+    <!-- PROFILE TAB -->
+    <section id="tab-profile" class="tab-panel">
+      <div class="profile-hero glass-card">
+        <div class="profile-avatar" id="profile-avatar">⚡</div>
+        <h2 id="profile-display-name">Guardian</h2>
+        <p class="profile-handle" id="profile-username">@guardian</p>
+        <div class="profile-stats-grid">
+          <div class="stat-box">
+            <span>Level</span>
+            <strong id="prof-level">1</strong>
+          </div>
+          <div class="stat-box">
+            <span>Coins</span>
+            <strong id="prof-coins">300</strong>
+          </div>
+          <div class="stat-box">
+            <span>Wins</span>
+            <strong id="prof-wins">0</strong>
+          </div>
+          <div class="stat-box">
+            <span>Win Rate</span>
+            <strong id="prof-winrate">0%</strong>
+          </div>
+        </div>
+        <div class="profile-actions">
+          <button class="btn btn-primary" id="btn-profile-refresh">↻ Sync Profile</button>
+          <button class="btn btn-ghost" id="btn-profile-leaderboard">🏆 Rankings</button>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <h2>Recent Battle Logs</h2>
+      </div>
+      <div id="recent-battles-list" class="recent-battles-list"></div>
+    </section>
+  </main>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-nav="home">
+      <span class="nav-icon">🏠</span>
+      <span class="nav-label">Home</span>
+    </button>
+    <button class="nav-item" data-nav="collection">
+      <span class="nav-icon">🃏</span>
+      <span class="nav-label">Collection</span>
+    </button>
+    <button class="nav-item" data-nav="worlds">
+      <span class="nav-icon">🌍</span>
+      <span class="nav-label">Worlds</span>
+    </button>
+    <button class="nav-item" data-nav="arena">
+      <span class="nav-icon">⚔️</span>
+      <span class="nav-label">Arena</span>
+    </button>
+    <button class="nav-item" data-nav="missions">
+      <span class="nav-icon">🎯</span>
+      <span class="nav-label">Missions</span>
+    </button>
+    <button class="nav-item" data-nav="profile">
+      <span class="nav-icon">👤</span>
+      <span class="nav-label">Profile</span>
+    </button>
+  </nav>
+
+  <!-- Hero Detail / Summon Modal -->
+  <div id="modal-overlay" class="modal-overlay hidden">
+    <div class="modal-sheet glass-card" id="modal-content"></div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/static/heroes.js"></script>
+  <script src="/static/worlds.js"></script>
+  <script src="/static/worlds.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>
