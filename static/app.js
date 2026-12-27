@@ -322,7 +322,7 @@ function openCardModal(card, summonInfo = null) {
       <div style="color:#cbd5e1;margin-top:3px;">${card.hero.ability_desc}</div>
     </div>
     <p style="font-size:11px;color:#94a3b8;margin:0 0 12px;">${card.hero.lore}</p>
-    <div style="font-size:11px;font-weight:700;color:#cbd5e1;">Assign to Active Squad:</div>
+    <div style="font-size:11px;font-weight:700;color:#cbd5e1;">Faol jamoaga qo‘shish:</div>
     <div class="slot-picker-row">
       <button class="btn btn-blue" data-assign="1">Slot 1</button>
       <button class="btn btn-blue" data-assign="2">Slot 2</button>
@@ -352,7 +352,7 @@ async function summonCapsule(capsuleType) {
     await Promise.all([loadProfile(), loadCollection()]);
     openCardModal(res.card, res);
     if (res.leveled_up) {
-      showToast(`Level Up! Guardian Level ${res.level}`);
+      showToast(`Level Up! Qo‘riqchi darajasi ${res.level}`);
     }
   } catch (err) {
     haptic("error");
