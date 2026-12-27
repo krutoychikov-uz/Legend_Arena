@@ -19,6 +19,21 @@ window.LegendArt = {
   },
 
   renderHeroSVG(hero) {
+const imageByHero = {
+  astral_empress: "/static/images/heroes/lyra.jpg",
+  void_sovereign: "/static/images/heroes/vaelor.jpg",
+  celestial_nova: "/static/images/heroes/akira.jpg",
+};
+
+const image = imageByHero[hero.code];
+
+if (image) {
+  return `
+    <div class="card-art hero-portrait">
+      <img src="${image}" alt="${hero.name}">
+    </div>
+  `;
+}
 const uid = Math.random().toString(36).slice(2, 7);
     const color = hero.accent_color || "#38bdf8";
     const symbol = this.elementSymbol(hero.element);
