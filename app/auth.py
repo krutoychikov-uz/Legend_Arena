@@ -31,7 +31,7 @@ def verify_telegram_init_data(init_data: str, bot_token: str, max_age_seconds: i
     if not init_data or not bot_token or bot_token == "DEV_BOT_TOKEN":
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid Telegram authentication configuration.",
+            detail="Kirishda xatolik. Botga /start yuboring va o‘yinni qayta oching.",
         )
 
     parsed_pairs = parse_qsl(init_data, keep_blank_values=True)
