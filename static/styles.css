@@ -996,3 +996,9 @@ body {
   max-height: 55vh;
   object-fit: contain !important;
 }
+
+/* Karta rasmlari to'liq ko'rinsin */
+.hero-portrait { height: auto !important; aspect-ratio: 2 / 3; }
+.hero-portrait img { width: 100% !important; height: 100% !important; object-fit: contain !important; }
+#modal-content .hero-portrait { aspect-ratio: auto; }
+#modal-content .hero-portrait img { height: auto !important; }
