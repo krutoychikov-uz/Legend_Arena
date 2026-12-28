@@ -143,3 +143,12 @@ class BattleLog(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
 
     player: Mapped["Player"] = relationship(back_populates="battle_logs")
+
+
+class WorldReward(Base):
+    __tablename__ = "world_rewards"
+    __table_args__ = (UniqueConstraint("player_id", "world_id", name="uq_player_world"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    player_id: Mapped[int] = mapped_column(Integer, nullable=False, index=True)
+    world_id: Mapped[str] = mapped_column(String(32), nullable=False)

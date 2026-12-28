@@ -74,8 +74,25 @@ async function renderWorlds() {
         <div style="height:8px;border-radius:4px;background:rgba(255,255,255,.12);margin-top:12px;">
           <div style="height:100%;width:${pct}%;border-radius:4px;background:${color};"></div>
         </div>
+        ${done === w.total ? (w.claimed
+          ? `<p style="margin-top:12px;">Mukofot olingan</p>`
+          : `<button data-claim="${w.id}" style="margin-top:12px;width:100%;padding:10px;border:0;border-radius:12px;background:${color};color:#111;font-weight:800;">◆ ${w.reward} olish</button>`) : ""}
       </article>`;
     }).join("");
+    grid.querySelectorAll("[data-claim]").forEach((btn) => {
+      btn.onclick = async () => {
+        btn.disabled = true;
+        try {
+          const r = await api(`/api/arena/worlds/${btn.dataset.claim}/claim`, { method: "POST" });
+          haptic("success");
+          showToast(`+${r.reward} tanga olindi!`);
+          setTimeout(() => location.reload(), 1500);
+        } catch (e) {
+          showToast(e.message);
+          btn.disabled = false;
+        }
+      };
+    });
   } catch (e) {
     showToast("Olamlar yuklanmadi");
   }

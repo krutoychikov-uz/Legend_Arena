@@ -90,22 +90,56 @@ async def start_training_battle(
     )
 
 
+REWARDS = {"origin": 500, "shadow": 300}
+
+
+async def world_state(db: AsyncSession, player_id: int) -> list[dict]:
+    from app.models import Hero, WorldReward
+    from app.worlds import WORLDS
+
+    res = await db.execute(
+        select(Hero.code)
+        .join(PlayerCard, PlayerCard.hero_id == Hero.id)
+        .where(PlayerCard.player_id == player_id)
+    )
+    owned = set(res.scalars().all())
+    res = await db.execute(select(WorldReward.world_id).where(WorldReward.player_id == player_id))
+    claimed = set(res.scalars().all())
+    return [
+        {**w, "total": len(w["heroes"]), "owned": [c for c in w["heroes"] if c in owned],
+         "reward": REWARDS[w["id"]], "claimed": w["id"] in claimed}
+        for w in WORLDS
+    ]
+
+
 @router.get("/worlds")
 async def get_world_progress(
     auth_ctx: tuple[Player, bool] = Depends(get_current_player),
     db: AsyncSession = Depends(get_db),
 ):
-    from app.models import Hero
-    from app.worlds import WORLDS
+    return await world_state(db, auth_ctx[0].id)
+
+
+@router.post("/worlds/{world_id}/claim")
+async def claim_world_reward(
+    world_id: str,
+    auth_ctx: tuple[Player, bool] = Depends(get_current_player),
+    db: AsyncSession = Depends(get_db),
+):
+    from sqlalchemy.exc import IntegrityError
+    from app.models import WorldReward
 
     player, _ = auth_ctx
-    res = await db.execute(
-        select(Hero.code)
-        .join(PlayerCard, PlayerCard.hero_id == Hero.id)
-        .where(PlayerCard.player_id == player.id)
-    )
-    owned = set(res.scalars().all())
-    return [
-        {**w, "total": len(w["heroes"]), "owned": [c for c in w["heroes"] if c in owned]}
-        for w in WORLDS
-    ]
+    world = next((w for w in await world_state(db, player.id) if w["id"] == world_id), None)
+    if not world or len(world["owned"]) < world["total"]:
+        raise HTTPException(status_code=400, detail="Olam hali to‘liq yig‘ilmagan.")
+    if world["claimed"]:
+        raise HTTPException(status_code=400, detail="Mukofot allaqachon olingan.")
+    db.add(WorldReward(player_id=player.id, world_id=world_id))
+    player.coins += world["reward"]
+    try:
+        await db.commit()
+    except IntegrityError:
+        await db.rollback()
+        raise HTTPException(status_code=400, detail="Mukofot allaqachon olingan.")
+    return {"reward": world["reward"]}
