@@ -23,7 +23,7 @@ def build_launch_keyboard() -> InlineKeyboardMarkup:
         inline_keyboard=[
             [
                 InlineKeyboardButton(
-                    text="⚔️ Launch LEGEND ARENA",
+                    text="⚔️ O‘yinni boshlash",
                     web_app=WebAppInfo(url=settings.WEBAPP_URL),
                 )
             ]
@@ -35,10 +35,10 @@ def build_launch_keyboard() -> InlineKeyboardMarkup:
 async def handle_start(message: Message) -> None:
     user_name = message.from_user.first_name if message.from_user else "Guardian"
     text = (
-        f"⚡ Welcome to <b>LEGEND ARENA</b>, {user_name}!\n\n"
-        "Assemble your 3-hero anime squad, open Aether Capsules for 1★–5★ Guardians, "
-        "complete daily missions, and climb the Neo-Aetheris Leaderboard.\n\n"
-        "Tap below to enter the Arena:"
+        f"⚡ <b>LEGEND ARENA</b>ga xush kelibsiz, {user_name}!\n\n"
+        "3 qahramonli jamoa tuzing, Aether kapsulalaridan 1★–5★ qahramonlar oling, "
+        "kunlik topshiriqlarni bajaring va reytingda yuqoriga chiqing.\n\n"
+        "Arenaga kirish uchun pastdagi tugmani bosing:"
     )
     await message.answer(
         text,
@@ -50,7 +50,7 @@ async def handle_start(message: Message) -> None:
 @dp.message(Command("arena"))
 async def handle_arena(message: Message) -> None:
     await message.answer(
-        "🌌 Ready for combat? Launch <b>LEGEND ARENA</b> below:",
+        "🌌 Jangga tayyormisiz? <b>LEGEND ARENA</b>ni oching:",
         parse_mode="HTML",
         reply_markup=build_launch_keyboard(),
     )
@@ -59,10 +59,10 @@ async def handle_arena(message: Message) -> None:
 @dp.message(Command("help"))
 async def handle_help(message: Message) -> None:
     await message.answer(
-        "<b>LEGEND ARENA Commands</b>\n"
-        "/start — Welcome & Mini App launcher\n"
-        "/arena — Open the Mini App\n"
-        "/help — Show instructions",
+        "<b>LEGEND ARENA buyruqlari</b>\n"
+        "/start — Boshlash\n"
+        "/arena — O‘yinni ochish\n"
+        "/help — Yordam",
         parse_mode="HTML",
     )
 
@@ -75,7 +75,7 @@ async def run_bot() -> None:
             try:
                 await bot.set_chat_menu_button(
                     menu_button=MenuButtonWebApp(
-                        text="Play Arena",
+                        text="O‘ynash",
                         web_app=WebAppInfo(url=settings.WEBAPP_URL),
                     )
                 )
