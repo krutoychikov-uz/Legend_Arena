@@ -7,7 +7,7 @@ from app.auth import get_current_player
 from app.database import get_db
 from app.models import BattleLog, Player, PlayerCard, TeamSlot
 from app.schemas import BattleResultOut, BattleStartIn, TrainingTierOut
-from app.services.battle import TRAINING_TIERS, simulate_battle
+from app.services.battle import TRAINING_TIERS, enemy_multiplier, simulate_battle
 from app.services.missions import increment_mission
 from app.services.progression import apply_xp_and_level_up, xp_required_for_level
 
@@ -18,7 +18,12 @@ router = APIRouter(prefix="/api/arena", tags=["arena"])
 async def get_training_tiers(
     _auth_ctx: tuple[Player, bool] = Depends(get_current_player),
 ):
-    return [TrainingTierOut(**tier) for tier in TRAINING_TIERS.values()]
+    player, _ = _auth_ctx
+    return [
+        TrainingTierOut(**{**tier, "recommended_power": round(
+            tier["recommended_power"] * enemy_multiplier(code, player.level))})
+        for code, tier in TRAINING_TIERS.items()
+    ]
 
 
 @router.post("/battle", response_model=BattleResultOut)
@@ -44,7 +49,7 @@ async def start_training_battle(
         )
 
     team_tuples = [(s.slot_index, s.player_card, s.player_card.hero) for s in slots]
-    sim = simulate_battle(team_tuples, payload.tier_code)
+    sim = simulate_battle(team_tuples, payload.tier_code, player.level)
 
     player.battles_played += 1
     if sim["won"]:

@@ -46,6 +46,19 @@ TRAINING_TIERS: dict[str, dict] = {
 }
 
 
+# (boshlang'ich, har darajaga qo'shimcha, maksimum)
+TIER_SCALING = {
+    "tier_1": (1.10, 0.02, 1.5),
+    "tier_2": (1.25, 0.03, 1.9),
+    "tier_3": (1.35, 0.04, 2.2),
+}
+
+
+def enemy_multiplier(tier_code: str, player_level: int) -> float:
+    base, step, cap = TIER_SCALING[tier_code]
+    return min(cap, base + step * (max(1, player_level) - 1))
+
+
 @dataclass
 class CombatUnit:
     uid: str
@@ -83,16 +96,18 @@ def build_player_unit(slot_index: int, card: PlayerCard, hero: Hero) -> CombatUn
     )
 
 
-def build_enemy_unit(idx: int, spec: dict) -> CombatUnit:
-    max_hp = 115 + spec["defense"] * 4 + spec["rarity"] * 18
+def build_enemy_unit(idx: int, spec: dict, mult: float = 1.0) -> CombatUnit:
+    atk = round(spec["attack"] * mult)
+    defn = round(spec["defense"] * (1 + (mult - 1) * 0.6))
+    max_hp = 115 + defn * 4 + spec["rarity"] * 18
     return CombatUnit(
         uid=f"e_{idx}",
         side="enemy",
         name=spec["name"],
         element=spec["element"],
         rarity=spec["rarity"],
-        atk=spec["attack"],
-        defn=spec["defense"],
+        atk=atk,
+        defn=defn,
         spd=spec["speed"],
         max_hp=max_hp,
         hp=max_hp,
@@ -104,10 +119,11 @@ def build_enemy_unit(idx: int, spec: dict) -> CombatUnit:
 def simulate_battle(
     player_team: list[tuple[int, PlayerCard, Hero]],
     tier_code: str,
+    player_level: int = 1,
 ) -> dict:
     tier = TRAINING_TIERS[tier_code]
     player_units = [build_player_unit(slot, card, hero) for slot, card, hero in player_team]
-    enemy_units = [build_enemy_unit(i + 1, spec) for i, spec in enumerate(tier["enemies"])]
+    enemy_units = [build_enemy_unit(i + 1, spec, enemy_multiplier(tier_code, player_level)) for i, spec in enumerate(tier["enemies"])]
 
     initial_player_snapshot = [
         {
