@@ -88,3 +88,24 @@ async def start_training_battle(
         enemy_units=sim["enemy_units"],
         events=sim["events"],
     )
+
+
+@router.get("/worlds")
+async def get_world_progress(
+    auth_ctx: tuple[Player, bool] = Depends(get_current_player),
+    db: AsyncSession = Depends(get_db),
+):
+    from app.models import Hero
+    from app.worlds import WORLDS
+
+    player, _ = auth_ctx
+    res = await db.execute(
+        select(Hero.code)
+        .join(PlayerCard, PlayerCard.hero_id == Hero.id)
+        .where(PlayerCard.player_id == player.id)
+    )
+    owned = set(res.scalars().all())
+    return [
+        {**w, "total": len(w["heroes"]), "owned": [c for c in w["heroes"] if c in owned]}
+        for w in WORLDS
+    ]
