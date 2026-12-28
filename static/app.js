@@ -71,6 +71,7 @@ async function renderWorlds() {
         <div class="world-card-top"><span class="world-emoji">${emoji}</span><span class="world-status">${done}/${w.total}</span></div>
         <h3>${w.name}</h3>
         <p class="world-type">${done === w.total ? "To‘liq yig‘ildi ✅" : "Yig‘ilmoqda"}</p>
+        ${w.unlocked ? `<button type="button" data-world="${w.id}" style="padding:8px 14px;border-radius:10px">${(localStorage.getItem("world") || "origin") === w.id ? "✔ Tanlangan" : "Tanlash"}</button>` : `<p>🔒 Avvalgi olamni to‘liq yig‘ing</p>`}
         <div style="height:8px;border-radius:4px;background:rgba(255,255,255,.12);margin-top:12px;">
           <div style="height:100%;width:${pct}%;border-radius:4px;background:${color};"></div>
         </div>
@@ -369,6 +370,14 @@ function openCardModal(card, summonInfo = null) {
   });
 }
 
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-world]");
+  if (!btn) return;
+  localStorage.setItem("world", btn.dataset.world);
+  renderWorlds();
+  showToast("Olam tanlandi");
+});
+
 function closeModal() {
   document.getElementById("modal-overlay").classList.add("hidden");
 }
@@ -378,7 +387,7 @@ async function summonCapsule(capsuleType) {
   try {
     const res = await api("/api/gacha/open", {
       method: "POST",
-      body: JSON.stringify({ capsule_type: capsuleType }),
+      body: JSON.stringify({ capsule_type: capsuleType, world_id: localStorage.getItem("world") || "origin" }),
     });
     haptic("success");
     await Promise.all([loadProfile(), loadCollection()]);

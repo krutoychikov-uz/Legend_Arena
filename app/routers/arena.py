@@ -90,7 +90,7 @@ async def start_training_battle(
     )
 
 
-REWARDS = {"origin": 500, "shadow": 300}
+REWARDS = {"origin": 500, "shadow": 300, "ice": 700, "fire": 900, "sky": 1200}
 
 
 async def world_state(db: AsyncSession, player_id: int) -> list[dict]:
@@ -107,8 +107,9 @@ async def world_state(db: AsyncSession, player_id: int) -> list[dict]:
     claimed = set(res.scalars().all())
     return [
         {**w, "total": len(w["heroes"]), "owned": [c for c in w["heroes"] if c in owned],
-         "reward": REWARDS[w["id"]], "claimed": w["id"] in claimed}
-        for w in WORLDS
+         "reward": REWARDS[w["id"]], "claimed": w["id"] in claimed,
+         "unlocked": i == 0 or all(c in owned for c in WORLDS[i - 1]["heroes"])}
+        for i, w in enumerate(WORLDS)
     ]
 
 

@@ -22,7 +22,7 @@ async def open_hero_capsule(
     player, _ = auth_ctx
 
     try:
-        outcome = await open_capsule(db, player, payload.capsule_type)
+        outcome = await open_capsule(db, player, payload.capsule_type, payload.world_id)
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
 

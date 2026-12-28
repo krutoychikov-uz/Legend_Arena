@@ -70,6 +70,7 @@ class PlayerProfileOut(BaseModel):
 
 
 class CapsuleOpenIn(BaseModel):
+    world_id: str = "origin"
     capsule_type: str = Field(..., pattern="^(standard|elite)$")
 
 

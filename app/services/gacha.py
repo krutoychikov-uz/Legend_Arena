@@ -23,6 +23,7 @@ async def open_capsule(
     db: AsyncSession,
     player: Player,
     capsule_type: str,
+    world_id: str = "origin",
 ) -> dict:
     cfg = CAPSULE_CONFIG[capsule_type]
     cost = cfg["cost"]
@@ -30,16 +31,22 @@ async def open_capsule(
     if player.coins < cost:
         raise ValueError("Kapsulani ochish uchun tanga yetarli emas.")
 
+    from app.routers.arena import world_state
+
+    world = next((w for w in await world_state(db, player.id) if w["id"] == world_id), None)
+    if not world or not world["unlocked"]:
+        raise ValueError("Bu olam hali qulflangan.")
+
     player.coins -= cost
 
     rarities = list(cfg["weights"].keys())
     weights = list(cfg["weights"].values())
     rolled_rarity = random.choices(rarities, weights=weights, k=1)[0]
 
-    heroes_res = await db.execute(select(Hero).where(Hero.rarity == rolled_rarity))
+    heroes_res = await db.execute(select(Hero).where(Hero.rarity == rolled_rarity, Hero.code.in_(world["heroes"])))
     candidates = heroes_res.scalars().all()
     if not candidates:
-        all_res = await db.execute(select(Hero))
+        all_res = await db.execute(select(Hero).where(Hero.code.in_(world["heroes"])))
         candidates = all_res.scalars().all()
 
     chosen_hero = random.choice(candidates)
