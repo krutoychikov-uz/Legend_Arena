@@ -954,3 +954,33 @@ body {
 .world-card-top,.world-card-foot{display:flex;justify-content:space-between;align-items:center}.world-emoji{font-size:25px}.world-status{font-size:9px;text-transform:uppercase;letter-spacing:.6px;padding:4px 7px;border-radius:99px;background:rgba(255,255,255,.10);color:#e0f2fe}
 .world-card h3{font-size:14px;margin:12px 0 3px}.world-type{font-size:10px;color:var(--world-accent);font-weight:700;margin:0 0 7px}.world-desc{font-size:11px;line-height:1.4;color:#cbd5e1;min-height:31px;margin:0 0 12px}.world-card-foot{font-size:9px;color:#94a3b8;letter-spacing:1px;border-top:1px solid rgba(255,255,255,.09);padding-top:8px}.worlds-note{font-size:10px;line-height:1.5;color:#94a3b8;margin:15px 3px}
 @media(min-width:600px){.worlds-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Nodir kartalar effekti */
+.hero-card.rarity-4 {
+  box-shadow: 0 0 12px rgba(192, 132, 252, 0.45);
+}
+.hero-card.rarity-5 {
+  position: relative;
+  overflow: hidden;
+  animation: legend-glow 2s ease-in-out infinite;
+}
+.hero-card.rarity-5::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -80%;
+  width: 45%;
+  background: linear-gradient(105deg, transparent, rgba(255, 236, 170, 0.35), transparent);
+  transform: skewX(-18deg);
+  animation: legend-shine 3s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes legend-glow {
+  0%, 100% { box-shadow: 0 0 8px rgba(251, 191, 36, 0.35); }
+  50% { box-shadow: 0 0 20px rgba(251, 191, 36, 0.8); }
+}
+@keyframes legend-shine {
+  0% { left: -80%; }
+  60%, 100% { left: 140%; }
+}
