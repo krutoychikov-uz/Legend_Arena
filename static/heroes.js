@@ -20,6 +20,9 @@ window.LegendArt = {
 
   renderHeroSVG(hero) {
 const imageByHero = {
+  iron_sentinel: "/static/images/heroes/bora.jpg",
+  pulse_scout: "/static/images/heroes/rin.jpg",
+  aegis_knight: "/static/images/heroes/taro.jpg",
   astral_empress: "/static/images/heroes/lyra.jpg",
   void_sovereign: "/static/images/heroes/vaelor.jpg",
   celestial_nova: "/static/images/heroes/akira.jpg",
