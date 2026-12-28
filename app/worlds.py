@@ -8,7 +8,7 @@ FIRE = ['ember_kid', 'sand_scout', 'dune_guard', 'flame_dancer', 'sun_hunter', '
 SKY = ['cloud_page', 'wind_sentry', 'spark_glider', 'storm_dancer', 'light_keeper', 'thunder_lancer', 'halo_archer', 'sky_warden', 'tempest_lord', 'heaven_sovereign']
 
 WORLDS = [
-    {"id": "origin", "name": "LEGEND ORIGIN", "heroes": ORIGIN},
+    {"id": "origin", "name": "Afsonalar olami", "heroes": ORIGIN},
     {"id": "shadow", "name": "Soyalar vodiysi", "heroes": SHADOW},
     {"id": "ice", "name": "Muz saltanati", "heroes": ICE},
     {"id": "fire", "name": "Olov cho‘li", "heroes": FIRE},

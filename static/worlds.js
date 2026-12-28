@@ -1,7 +1,7 @@
 // World directory for LEGEND ARENA. Franchise references are informational only.
 // Use licensed assets/characters only after obtaining permission; original worlds are safe for the prototype.
 window.LEGEND_WORLDS = [
- {id:"origin",name:"LEGEND ORIGIN",type:"Original universe",desc:"Our own heroes, stories and powers.",emoji:"🌟",color:"#ffb703",status:"Playable"},
+ {id:"origin",name:"Afsonalar olami",type:"Original universe",desc:"Our own heroes, stories and powers.",emoji:"🌟",color:"#ffb703",status:"Playable"},
  {id:"teyvat",name:"Teyvat",type:"Fantasy RPG universe",desc:"Elemental powers, nations and adventurers.",emoji:"🌌",color:"#60a5fa",status:"Concept"},
  {id:"landofdawn",name:"Land of Dawn",type:"MOBA universe",desc:"Team roles, lanes and tactical heroes.",emoji:"⚔️",color:"#fb7185",status:"Concept"},
  {id:"starrail",name:"Astral Express",type:"Space fantasy universe",desc:"Cosmic journeys and path-based abilities.",emoji:"🚄",color:"#c084fc",status:"Concept"},
