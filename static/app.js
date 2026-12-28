@@ -64,14 +64,14 @@ async function renderWorlds() {
     grid.innerHTML = worlds.map((w) => {
       const done = w.owned.length;
       const pct = Math.round((done / w.total) * 100);
-      const color = w.id === "shadow" ? "#a78bfa" : "#ffb703";
-      const emoji = w.id === "shadow" ? "🌘" : "🌟";
+      const color = { origin: "#ffb703", shadow: "#a78bfa", ice: "#38bdf8", fire: "#fb7185", sky: "#5eead4" }[w.id] || "#ffb703";
+      const emoji = { origin: "🌟", shadow: "🌘", ice: "❄️", fire: "🔥", sky: "🏰" }[w.id] || "🌟";
       return `
       <article class="world-card" style="--world-accent:${color}">
         <div class="world-card-top"><span class="world-emoji">${emoji}</span><span class="world-status">${done}/${w.total}</span></div>
         <h3>${w.name}</h3>
         <p class="world-type">${done === w.total ? "To‘liq yig‘ildi ✅" : "Yig‘ilmoqda"}</p>
-        ${w.unlocked ? `<button type="button" data-world="${w.id}" style="padding:8px 14px;border-radius:10px">${(localStorage.getItem("world") || "origin") === w.id ? "✔ Tanlangan" : "Tanlash"}</button>` : `<p>🔒 Avvalgi olamni to‘liq yig‘ing</p>`}
+        ${w.unlocked ? `<button type="button" data-world="${w.id}" style="padding:10px 16px;border:0;border-radius:12px;font-weight:700;color:#fff;background:linear-gradient(135deg,#8b5cf6,#38bdf8)">${(localStorage.getItem("world") || "origin") === w.id ? "✔ Tanlangan" : "Tanlash"}</button>` : `<p>🔒 Avvalgi olamni to‘liq yig‘ing</p>`}
         <div style="height:8px;border-radius:4px;background:rgba(255,255,255,.12);margin-top:12px;">
           <div style="height:100%;width:${pct}%;border-radius:4px;background:${color};"></div>
         </div>
