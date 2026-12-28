@@ -56,19 +56,34 @@ async function api(path, options = {}) {
 }
 
 
-function renderWorlds() {
+async function renderWorlds() {
   const grid = document.getElementById("worlds-grid");
-  if (!grid || !window.LEGEND_WORLDS) return;
-  grid.innerHTML = window.LEGEND_WORLDS.map((world) => `
-    <article class="world-card" style="--world-accent:${world.color}">
-      <div class="world-card-top"><span class="world-emoji">${world.emoji}</span><span class="world-status">${world.status}</span></div>
-      <h3>${world.name}</h3><p class="world-type">${world.type}</p><p class="world-desc">${world.desc}</p>
-      <div class="world-card-foot"><span>WORLD</span><span>↗</span></div>
-    </article>`).join("");
+  if (!grid) return;
+  try {
+    const worlds = await api("/api/arena/worlds");
+    grid.innerHTML = worlds.map((w) => {
+      const done = w.owned.length;
+      const pct = Math.round((done / w.total) * 100);
+      const color = w.id === "shadow" ? "#a78bfa" : "#ffb703";
+      const emoji = w.id === "shadow" ? "🌘" : "🌟";
+      return `
+      <article class="world-card" style="--world-accent:${color}">
+        <div class="world-card-top"><span class="world-emoji">${emoji}</span><span class="world-status">${done}/${w.total}</span></div>
+        <h3>${w.name}</h3>
+        <p class="world-type">${done === w.total ? "To‘liq yig‘ildi ✅" : "Yig‘ilmoqda"}</p>
+        <div style="height:8px;border-radius:4px;background:rgba(255,255,255,.12);margin-top:12px;">
+          <div style="height:100%;width:${pct}%;border-radius:4px;background:${color};"></div>
+        </div>
+      </article>`;
+    }).join("");
+  } catch (e) {
+    showToast("Olamlar yuklanmadi");
+  }
 }
 
 function switchTab(tabName) {
   haptic("light");
+  if (tabName === "worlds") renderWorlds();
   document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
   document.querySelectorAll(".nav-item").forEach((n) => n.classList.remove("active"));
 
