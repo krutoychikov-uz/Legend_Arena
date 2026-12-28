@@ -984,3 +984,15 @@ body {
   0% { left: -80%; }
   60%, 100% { left: 140%; }
 }
+
+/* Ochilgan kartada rasm to'liq ko'rinsin */
+#modal-content { max-height: 88vh; overflow-y: auto; }
+#modal-content .card-art,
+#modal-content .hero-portrait { height: auto !important; }
+#modal-content img {
+  display: block;
+  width: 100% !important;
+  height: auto !important;
+  max-height: 55vh;
+  object-fit: contain !important;
+}
