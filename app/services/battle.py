@@ -49,8 +49,8 @@ TRAINING_TIERS: dict[str, dict] = {
 # (boshlang'ich, har darajaga qo'shimcha, maksimum)
 TIER_SCALING = {
     "tier_1": (1.10, 0.02, 1.5),
-    "tier_2": (1.25, 0.03, 1.9),
-    "tier_3": (1.35, 0.04, 2.2),
+    "tier_2": (1.36, 0.03, 1.9),
+    "tier_3": (1.23, 0.04, 2.2),
 }
 
 
