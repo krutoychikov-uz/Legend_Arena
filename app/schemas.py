@@ -71,7 +71,13 @@ class PlayerProfileOut(BaseModel):
 
 class CapsuleOpenIn(BaseModel):
     world_id: str = "origin"
-    capsule_type: str = Field(..., pattern="^(standard|elite)$")
+    capsule_type: str = Field(..., pattern="^(standard|ten)$")
+
+
+class CapsuleResultOut(BaseModel):
+    is_duplicate: bool
+    bonus_coins: int
+    card: PlayerCardOut
 
 
 class CapsuleOpenOut(BaseModel):
@@ -86,6 +92,7 @@ class CapsuleOpenOut(BaseModel):
     xp_to_next: int
     leveled_up: bool
     card: PlayerCardOut
+    results: list[CapsuleResultOut]
 
 
 class TrainingTierOut(BaseModel):

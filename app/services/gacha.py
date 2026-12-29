@@ -1,20 +1,19 @@
 import random
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
-from app.models import Hero, Player, PlayerCard
+from app.models import GachaPity, Hero, Player, PlayerCard
 from app.services.missions import increment_mission
 from app.services.progression import apply_xp_and_level_up
 
+STANDARD_WEIGHTS = {1: 45, 2: 30, 3: 17, 4: 6, 5: 2}
+
 CAPSULE_CONFIG = {
-    "standard": {
-        "cost": 100,
-        "weights": {1: 45, 2: 30, 3: 17, 4: 6, 5: 2},
-    },
-    "elite": {
-        "cost": 250,
-        "weights": {1: 0, 2: 35, 3: 40, 4: 18, 5: 7},
-    },
+    "standard": {"cost": 120, "count": 1},
+    "ten": {"cost": 1200, "count": 10},
 }
+
+# 5★ kafolati: har safar shu oraliqdan yashirin son tanlanadi
+PITY_MIN, PITY_MAX = 50, 90
 
 MAX_CARD_LEVEL = 10
 
@@ -26,7 +25,10 @@ async def open_capsule(
     world_id: str = "origin",
 ) -> dict:
     cfg = CAPSULE_CONFIG[capsule_type]
-    cost = cfg["cost"]
+    cost, count = cfg["cost"], cfg["count"]
+
+    # ikki marta bosilganda tanga ikki marta to'g'ri hisoblanishi uchun
+    await db.refresh(player, with_for_update=True)
 
     if player.coins < cost:
         raise ValueError("Kapsulani ochish uchun tanga yetarli emas.")
@@ -39,60 +41,74 @@ async def open_capsule(
 
     player.coins -= cost
 
-    rarities = list(cfg["weights"].keys())
-    weights = list(cfg["weights"].values())
-    rolled_rarity = random.choices(rarities, weights=weights, k=1)[0]
+    pity = await db.get(GachaPity, player.id)
+    if pity is None:
+        pity = GachaPity(player_id=player.id, pulls=0, target=random.randint(PITY_MIN, PITY_MAX))
+        db.add(pity)
 
-    heroes_res = await db.execute(select(Hero).where(Hero.rarity == rolled_rarity, Hero.code.in_(world["heroes"])))
-    candidates = heroes_res.scalars().all()
-    if not candidates:
-        all_res = await db.execute(select(Hero).where(Hero.code.in_(world["heroes"])))
-        candidates = all_res.scalars().all()
+    heroes_res = await db.execute(select(Hero).where(Hero.code.in_(world["heroes"])))
+    pool = heroes_res.scalars().all()
 
-    chosen_hero = random.choice(candidates)
+    results = []
+    total_xp = 0
+    total_bonus = 0
+    has_four_plus = False
 
-    card_res = await db.execute(
-        select(PlayerCard).where(
-            PlayerCard.player_id == player.id,
-            PlayerCard.hero_id == chosen_hero.id,
+    for i in range(count):
+        pity.pulls += 1
+        if pity.pulls >= pity.target:
+            rarity = 5
+        else:
+            weights = STANDARD_WEIGHTS
+            # 10 talikda oxirgi karta: hali 4★+ chiqmagan bo'lsa kafolat
+            if count == 10 and i == 9 and not has_four_plus:
+                weights = {4: 6, 5: 2}
+            rarity = random.choices(list(weights), weights=list(weights.values()), k=1)[0]
+
+        hero = random.choice([h for h in pool if h.rarity == rarity] or pool)
+        has_four_plus = has_four_plus or hero.rarity >= 4
+        if hero.rarity == 5:
+            pity.pulls = 0
+            pity.target = random.randint(PITY_MIN, PITY_MAX)
+
+        card_res = await db.execute(
+            select(PlayerCard).where(
+                PlayerCard.player_id == player.id,
+                PlayerCard.hero_id == hero.id,
+            )
         )
-    )
-    player_card = card_res.scalar_one_or_none()
+        card = card_res.scalar_one_or_none()
 
-    is_duplicate = player_card is not None
-    bonus_coins = 0
-    bonus_xp = 15
-
-    if is_duplicate:
-        player_card.copies += 1
-        if player_card.card_level < MAX_CARD_LEVEL:
-            player_card.card_level += 1
-        bonus_coins = 20 * chosen_hero.rarity
-        bonus_xp = 25
-        player.coins += bonus_coins
-    else:
-        player_card = PlayerCard(
-            player_id=player.id,
-            hero_id=chosen_hero.id,
-            copies=1,
-            card_level=1,
-        )
-        db.add(player_card)
+        is_duplicate = card is not None
+        bonus_coins = 0
+        if is_duplicate:
+            card.copies += 1
+            if card.card_level < MAX_CARD_LEVEL:
+                card.card_level += 1
+            bonus_coins = 20 * hero.rarity
+            total_xp += 25
+        else:
+            card = PlayerCard(player_id=player.id, hero_id=hero.id, copies=1, card_level=1)
+            db.add(card)
+            total_xp += 15
         await db.flush()
 
-    leveled_up, _ = apply_xp_and_level_up(player, bonus_xp)
-    await increment_mission(db, player.id, "daily_summon_1", 1)
+        total_bonus += bonus_coins
+        results.append(
+            {"player_card": card, "hero": hero, "is_duplicate": is_duplicate, "bonus_coins": bonus_coins}
+        )
+
+    player.coins += total_bonus
+    leveled_up, _ = apply_xp_and_level_up(player, total_xp)
+    await increment_mission(db, player.id, "daily_summon_1", count)
     await db.commit()
     await db.refresh(player)
-    await db.refresh(player_card)
 
     return {
         "capsule_type": capsule_type,
         "cost": cost,
-        "is_duplicate": is_duplicate,
-        "bonus_coins": bonus_coins,
-        "bonus_xp": bonus_xp,
+        "bonus_coins": total_bonus,
+        "bonus_xp": total_xp,
         "leveled_up": leveled_up,
-        "player_card": player_card,
-        "hero": chosen_hero,
+        "results": results,
     }

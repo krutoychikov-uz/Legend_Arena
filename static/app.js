@@ -382,6 +382,37 @@ function closeModal() {
   document.getElementById("modal-overlay").classList.add("hidden");
 }
 
+function openTenModal(results) {
+  const modal = document.getElementById("modal-content");
+  modal.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <strong>10 ta karta</strong>
+      <button class="chip-btn" id="modal-close-btn">✕ Yopish</button>
+    </div>
+    <div class="cards-grid" style="max-height:70vh;overflow-y:auto;">
+      ${results
+        .map(
+          (r, i) => `
+        <div data-result="${i}" style="text-align:center;font-size:12px;">
+          <span class="stars">${LegendArt.stars(r.card.hero.rarity)}</span>
+          ${LegendArt.renderHeroSVG(r.card.hero)}
+          <div><strong>${r.card.hero.name}</strong></div>
+          <div style="color:#94a3b8;">${r.is_duplicate ? `Takroriy +${r.bonus_coins} ◆` : "YANGI!"}</div>
+        </div>`
+        )
+        .join("")}
+    </div>
+  `;
+  document.getElementById("modal-overlay").classList.remove("hidden");
+  document.getElementById("modal-close-btn").onclick = closeModal;
+  modal.querySelectorAll("[data-result]").forEach((el) => {
+    el.onclick = () => {
+      const r = results[Number(el.dataset.result)];
+      openCardModal(r.card, r);
+    };
+  });
+}
+
 async function summonCapsule(capsuleType) {
   haptic("medium");
   try {
@@ -391,7 +422,8 @@ async function summonCapsule(capsuleType) {
     });
     haptic("success");
     await Promise.all([loadProfile(), loadCollection()]);
-    openCardModal(res.card, res);
+    if (res.results.length > 1) openTenModal(res.results);
+    else openCardModal(res.card, res.results[0]);
     if (res.leveled_up) {
       showToast(`Level Up! Qo‘riqchi darajasi ${res.level}`);
     }
@@ -620,7 +652,7 @@ function bindEvents() {
   });
 
   document.getElementById("btn-summon-standard").addEventListener("click", () => summonCapsule("standard"));
-  document.getElementById("btn-summon-elite").addEventListener("click", () => summonCapsule("elite"));
+  document.getElementById("btn-summon-ten").addEventListener("click", () => summonCapsule("ten"));
 
   document.querySelectorAll("#rarity-filters .filter-chip").forEach((chip) => {
     chip.addEventListener("click", () => {

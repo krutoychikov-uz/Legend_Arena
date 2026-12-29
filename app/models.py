@@ -152,3 +152,11 @@ class WorldReward(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     player_id: Mapped[int] = mapped_column(Integer, nullable=False, index=True)
     world_id: Mapped[str] = mapped_column(String(32), nullable=False)
+
+
+class GachaPity(Base):
+    __tablename__ = "gacha_pity"
+
+    player_id: Mapped[int] = mapped_column(ForeignKey("players.id"), primary_key=True)
+    pulls: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    target: Mapped[int] = mapped_column(Integer, nullable=False)

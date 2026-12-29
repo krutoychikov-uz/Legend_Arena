@@ -6,7 +6,7 @@ from app.auth import get_current_player
 from app.database import get_db
 from app.models import Player, TeamSlot
 from app.routers.profile import serialize_card
-from app.schemas import CapsuleOpenIn, CapsuleOpenOut
+from app.schemas import CapsuleOpenIn, CapsuleOpenOut, CapsuleResultOut
 from app.services.gacha import open_capsule
 from app.services.progression import xp_required_for_level
 
@@ -26,21 +26,25 @@ async def open_hero_capsule(
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
 
-    card = outcome["player_card"]
-    card.hero = outcome["hero"]
+    slot_res = await db.execute(select(TeamSlot).where(TeamSlot.player_id == player.id))
+    slots = {s.player_card_id: s.slot_index for s in slot_res.scalars().all()}
 
-    slot_res = await db.execute(
-        select(TeamSlot).where(
-            TeamSlot.player_id == player.id,
-            TeamSlot.player_card_id == card.id,
+    results = []
+    for item in outcome["results"]:
+        card = item["player_card"]
+        card.hero = item["hero"]
+        results.append(
+            CapsuleResultOut(
+                is_duplicate=item["is_duplicate"],
+                bonus_coins=item["bonus_coins"],
+                card=serialize_card(card, slot_index=slots.get(card.id)),
+            )
         )
-    )
-    slot = slot_res.scalar_one_or_none()
 
     return CapsuleOpenOut(
         capsule_type=outcome["capsule_type"],
         cost=outcome["cost"],
-        is_duplicate=outcome["is_duplicate"],
+        is_duplicate=results[0].is_duplicate,
         bonus_coins=outcome["bonus_coins"],
         bonus_xp=outcome["bonus_xp"],
         coins_remaining=player.coins,
@@ -48,5 +52,6 @@ async def open_hero_capsule(
         xp=player.xp,
         xp_to_next=xp_required_for_level(player.level),
         leveled_up=outcome["leveled_up"],
-        card=serialize_card(card, slot_index=slot.slot_index if slot else None),
+        card=results[0].card,
+        results=results,
     )
