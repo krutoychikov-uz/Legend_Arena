@@ -26,6 +26,10 @@ const imageByHero = {
   astral_empress: "/static/images/heroes/lyra.jpg",
   void_sovereign: "/static/images/heroes/vaelor.jpg",
   celestial_nova: "/static/images/heroes/akira.jpg",
+  titan_vanguard: "/static/images/heroes/magnus.jpg",
+  desert_emperor: "/static/images/heroes/azar.jpg",
+  eternal_frost: "/static/images/heroes/eira.jpg",
+  heaven_sovereign: "/static/images/heroes/seraph.jpg",
 };
 
 const image = imageByHero[hero.code];
