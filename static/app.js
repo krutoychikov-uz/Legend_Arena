@@ -418,7 +418,7 @@ async function loadTiers() {
           ${t.subtitle} • Rewards: <strong>+${t.reward_coins} ◆</strong>, <strong>+${t.reward_xp} XP</strong>
         </div>
         <button class="btn btn-primary btn-full battle-launch-btn" data-tier="${t.code}">
-          ⚔️ Launch Automated Battle
+          ⚔️ Jangni boshlash
         </button>
       </div>
     `
@@ -430,18 +430,33 @@ async function loadTiers() {
   });
 }
 
+const ENEMY_ART = {
+  "Phantom Magnus": "/static/images/heroes/magnus.jpg",
+  "Apex Akira": "/static/images/heroes/akira.jpg",
+};
+
+function battleArt(u, side) {
+  if (side === "player") {
+    const card = state.collection.find((c) => c.hero.name === u.name);
+    if (card) return LegendArt.renderHeroSVG(card.hero);
+  }
+  const slug = u.name.toLowerCase().replace(/[^a-z0-9]+/g, "_");
+  const src = ENEMY_ART[u.name] || `/static/images/enemies/${slug}.jpg`;
+  return `<div class="enemy-art"><span>${LegendArt.elementSymbol(u.element)}</span><img src="${src}" alt="" onerror="this.remove()"></div>`;
+}
+
 function renderUnitBars(units, side) {
   return units
     .map(
       (u) => `
-      <div class="unit-bar" id="unit-${side}-${u.name.replace(/\s+/g, "_")}">
-        <div class="unit-name-row">
-          <span>${u.name}</span>
-          <span class="hp-text">${u.max_hp}/${u.max_hp}</span>
-        </div>
+      <div class="unit-bar bu" id="unit-${side}-${u.name.replace(/\s+/g, "_")}">
+        <div class="stars">${LegendArt.stars(u.rarity)}</div>
+        ${battleArt(u, side)}
+        <div class="bu-name">${u.name}</div>
         <div class="hp-track">
           <div class="hp-fill ${side === "enemy" ? "enemy-hp" : ""}" style="width:100%"></div>
         </div>
+        <span class="hp-text">${u.max_hp}/${u.max_hp}</span>
       </div>
     `
     )
@@ -463,13 +478,25 @@ async function runAutomatedBattle(tierCode) {
       body: JSON.stringify({ tier_code: tierCode }),
     });
 
+    document.body.appendChild(stage);
+    stage.classList.add("battle-screen");
     stage.classList.remove("hidden");
+    let closeBtn = document.getElementById("battle-close");
+    if (!closeBtn) {
+      closeBtn = document.createElement("button");
+      closeBtn.id = "battle-close";
+      closeBtn.className = "btn btn-primary btn-full";
+      closeBtn.textContent = "Yopish";
+      closeBtn.onclick = () => stage.classList.add("hidden");
+      stage.appendChild(closeBtn);
+    }
+    closeBtn.classList.add("hidden");
     summary.classList.add("hidden");
-    document.getElementById("battle-stage-title").textContent = `Battle vs ${res.tier_name}`;
+    document.getElementById("battle-stage-title").textContent = res.tier_name;
     document.getElementById("battle-player-units").innerHTML = renderUnitBars(res.player_units, "player");
     document.getElementById("battle-enemy-units").innerHTML = renderUnitBars(res.enemy_units, "enemy");
     feed.innerHTML = "";
-    stage.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    stage.scrollTop = 0;
 
     for (const ev of res.events) {
       const targetId = `unit-${ev.target_side}-${ev.target_name.replace(/\s+/g, "_")}`;
@@ -497,14 +524,15 @@ async function runAutomatedBattle(tierCode) {
 
     summary.innerHTML = `
       <div style="font-size:16px;font-weight:800;margin-bottom:4px;">
-        ${res.won ? "🏆 VICTORY!" : "💥 TRAINING DEFEAT"}
+        ${res.won ? "🏆 G‘ALABA!" : "💥 MAG‘LUBIYAT"}
       </div>
       <div style="font-size:12px;">
-        Earned <strong>+${res.coins_earned} ◆</strong> & <strong>+${res.xp_earned} XP</strong> in ${res.rounds} rounds
+        <strong>+${res.coins_earned} ◆</strong>, <strong>+${res.xp_earned} XP</strong> • ${res.rounds} raund
       </div>
-      ${res.leveled_up ? `<div style="color:#fde047;font-weight:800;margin-top:4px;">LEVEL UP → Level ${res.new_level}!</div>` : ""}
+      ${res.leveled_up ? `<div style="color:#fde047;font-weight:800;margin-top:4px;">Yangi daraja: ${res.new_level}!</div>` : ""}
     `;
 
+    closeBtn.classList.remove("hidden");
     haptic(res.won ? "success" : "error");
     await loadProfile();
   } catch (err) {
@@ -616,10 +644,10 @@ function bindEvents() {
   document.getElementById("btn-speed-toggle").addEventListener("click", (e) => {
     if (state.battleSpeedMs === 520) {
       state.battleSpeedMs = 220;
-      e.target.textContent = "2x Speed";
+      e.target.textContent = "2x tezlik";
     } else {
       state.battleSpeedMs = 520;
-      e.target.textContent = "1x Speed";
+      e.target.textContent = "1x tezlik";
     }
   });
 

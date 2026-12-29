@@ -1002,3 +1002,22 @@ body {
 .hero-portrait img { width: 100% !important; height: 100% !important; object-fit: contain !important; }
 #modal-content .hero-portrait { aspect-ratio: auto; }
 #modal-content .hero-portrait img { height: auto !important; }
+
+/* Jang oynasi */
+.battle-screen { position: fixed !important; inset: 0; z-index: 40; margin: 0 !important;
+  border-radius: 0 !important; overflow-y: auto; background: #070612 !important; padding: 12px !important; }
+.battle-screen.hidden { display: none !important; }
+.battle-screen .combatants-grid { display: flex !important; flex-direction: column; gap: 6px; }
+.battle-screen .team-col { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; }
+.battle-screen .vs-badge { align-self: center; font-size: 22px; font-weight: 900; }
+.battle-screen .bu { padding: 5px !important; text-align: center; min-width: 0; }
+.bu .stars { font-size: 10px; }
+.bu .card-art, .enemy-art { height: auto !important; aspect-ratio: 2 / 3; max-height: 22vh; width: 100%; margin: 0; }
+.enemy-art { position: relative; display: flex; align-items: center; justify-content: center;
+  font-size: 34px; border-radius: 10px; overflow: hidden; background: #1c1030; }
+.enemy-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #1c1030; }
+.bu-name { font-size: 11px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 3px 0; }
+.bu .hp-text { font-size: 10px; }
+.battle-screen .battle-feed { max-height: 90px; }
+#battle-close { margin-top: 10px; }
+#battle-close.hidden { display: none; }
