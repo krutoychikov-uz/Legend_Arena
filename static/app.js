@@ -513,16 +513,20 @@ async function runAutomatedBattle(tierCode) {
     document.body.appendChild(stage);
     stage.classList.add("battle-screen");
     stage.classList.remove("hidden");
-    let closeBtn = document.getElementById("battle-close");
-    if (!closeBtn) {
-      closeBtn = document.createElement("button");
-      closeBtn.id = "battle-close";
-      closeBtn.className = "btn btn-primary btn-full";
-      closeBtn.textContent = "Yopish";
-      closeBtn.onclick = () => stage.classList.add("hidden");
-      stage.appendChild(closeBtn);
+    let actions = document.getElementById("battle-actions");
+    if (!actions) {
+      actions = document.createElement("div");
+      actions.id = "battle-actions";
+      actions.innerHTML = `
+        <button type="button" class="btn btn-ghost" id="battle-close">Yopish</button>
+        <button type="button" class="btn btn-primary" id="battle-again">⚔️ Qayta jang</button>
+      `;
+      stage.appendChild(actions);
+      actions.querySelector("#battle-close").onclick = () => stage.classList.add("hidden");
+      actions.querySelector("#battle-again").onclick = () => runAutomatedBattle(actions.dataset.tier);
     }
-    closeBtn.classList.add("hidden");
+    actions.dataset.tier = tierCode;
+    actions.classList.add("hidden");
     summary.classList.add("hidden");
     document.getElementById("battle-stage-title").textContent = res.tier_name;
     document.getElementById("battle-player-units").innerHTML = renderUnitBars(res.player_units, "player");
@@ -564,7 +568,7 @@ async function runAutomatedBattle(tierCode) {
       ${res.leveled_up ? `<div style="color:#fde047;font-weight:800;margin-top:4px;">Yangi daraja: ${res.new_level}!</div>` : ""}
     `;
 
-    closeBtn.classList.remove("hidden");
+    actions.classList.remove("hidden");
     haptic(res.won ? "success" : "error");
     await loadProfile();
   } catch (err) {

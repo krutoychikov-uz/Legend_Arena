@@ -1019,7 +1019,8 @@ body {
 .bu-name { font-size: 11px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 3px 0; }
 .bu .hp-text { font-size: 10px; }
 .battle-screen .battle-feed { max-height: 90px; }
-#battle-close { margin-top: 10px; }
-#battle-close.hidden { display: none; }
+#battle-actions { position: sticky; bottom: 0; z-index: 2; display: flex; gap: 8px; margin-top: 10px;
+  padding: 8px 0 calc(10px + env(safe-area-inset-bottom, 0px)); background: #070612; }
+#battle-actions .btn { flex: 1; }
 .bu .card-art, .enemy-art { aspect-ratio: 3 / 4 !important; }
 .enemy-art img { object-fit: cover; }
