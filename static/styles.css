@@ -1021,3 +1021,5 @@ body {
 .battle-screen .battle-feed { max-height: 90px; }
 #battle-close { margin-top: 10px; }
 #battle-close.hidden { display: none; }
+.bu .card-art, .enemy-art { aspect-ratio: 3 / 4 !important; }
+.enemy-art img { object-fit: cover; }
