@@ -232,3 +232,39 @@ def simulate_battle(
         "enemy_units": initial_enemy_snapshot,
         "events": events,
     }
+
+
+def simulate_duel(team_a: list, team_b: list) -> tuple[bool, int]:
+    """PvP jang. (a_yutdimi, raundlar) qaytaradi."""
+    a = [build_player_unit(s, c, h) for s, c, h in team_a]
+    b = [build_player_unit(s, c, h) for s, c, h in team_b]
+    for u in b:
+        u.side = "enemy"
+
+    rnd = 0
+    for rnd in range(1, 21):
+        actors = [u for u in a + b if u.hp > 0]
+        actors.sort(key=lambda u: u.spd + random.randint(0, 6), reverse=True)
+        for actor in actors:
+            if actor.hp <= 0:
+                continue
+            foes = [u for u in (b if actor.side == "player" else a) if u.hp > 0]
+            if not foes:
+                break
+            foes.sort(key=lambda u: u.hp)
+            target = foes[0] if random.random() < 0.65 else random.choice(foes)
+            actor.turns_taken += 1
+            mult = actor.ability_mult if actor.turns_taken % 2 == 0 else 1.05
+            dmg = max(8, int((actor.atk * mult - target.defn * 0.45) * random.uniform(0.92, 1.08)))
+            if random.random() < 0.10 + min(0.15, actor.spd / 400.0):
+                dmg = int(dmg * 1.45)
+            target.hp = max(0, target.hp - dmg)
+        if not any(u.hp > 0 for u in a) or not any(u.hp > 0 for u in b):
+            break
+
+    def left(team):
+        return sum(u.hp for u in team) / sum(u.max_hp for u in team)
+
+    la, lb = left(a), left(b)
+    a_won = la > lb if la != lb else random.random() < 0.5
+    return a_won, rnd

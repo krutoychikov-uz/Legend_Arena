@@ -10,15 +10,20 @@ from aiogram.types import (
     WebAppInfo,
 )
 from app.config import get_settings
+from bot.duel import router as duel_router
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("legend_arena_bot")
 
 settings = get_settings()
 dp = Dispatcher()
+dp.include_router(duel_router)
 
 
-def build_launch_keyboard() -> InlineKeyboardMarkup:
+def build_launch_keyboard(message: Message) -> InlineKeyboardMarkup | None:
+    # web_app tugmasi faqat shaxsiy chatda ishlaydi
+    if message.chat.type != "private":
+        return None
     return InlineKeyboardMarkup(
         inline_keyboard=[
             [
@@ -43,7 +48,7 @@ async def handle_start(message: Message) -> None:
     await message.answer(
         text,
         parse_mode="HTML",
-        reply_markup=build_launch_keyboard(),
+        reply_markup=build_launch_keyboard(message),
     )
 
 
@@ -52,7 +57,7 @@ async def handle_arena(message: Message) -> None:
     await message.answer(
         "🌌 Jangga tayyormisiz? <b>LEGEND ARENA</b>ni oching:",
         parse_mode="HTML",
-        reply_markup=build_launch_keyboard(),
+        reply_markup=build_launch_keyboard(message),
     )
 
 
@@ -62,6 +67,7 @@ async def handle_help(message: Message) -> None:
         "<b>LEGEND ARENA buyruqlari</b>\n"
         "/start — Boshlash\n"
         "/arena — O‘yinni ochish\n"
+        "/duel — Guruhda xabarga javob qilib duelga chaqirish\n"
         "/help — Yordam",
         parse_mode="HTML",
     )
