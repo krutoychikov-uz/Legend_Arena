@@ -54,12 +54,19 @@ class Fight:
             if actor.side == "player":
                 return
             self.queue.pop(0)
-            target = min(self.alive("player"), key=lambda u: u.hp / element_mult(actor.element, u.element))
-            self.energy[actor.uid] += 1
-            use = self.energy[actor.uid] >= 3
-            if use:
-                self.energy[actor.uid] = 0
-            self.hit(actor, target, use)
+            self.enemy_turn(actor)
+
+    def enemy_turn(self, actor):
+        target = min(self.alive("player"), key=lambda u: u.hp / element_mult(actor.element, u.element))
+        self.energy[actor.uid] += 1
+        use = self.energy[actor.uid] >= 3
+        if use:
+            self.energy[actor.uid] = 0
+        self.hit(actor, target, use)
+
+    def enemy_turn_single(self, actor):
+        target = min(self.alive("player"), key=lambda u: u.hp / element_mult(actor.element, u.element))
+        self.hit(actor, target, False)
 
     def hit(self, actor, target, ability: bool):
         em = element_mult(actor.element, target.element)

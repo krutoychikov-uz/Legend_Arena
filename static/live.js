@@ -60,7 +60,7 @@
       ${view.done
         ? `<div class="lv-hint"><b>${view.won ? "G‘alaba!" : "Mag‘lubiyat"}</b> +${view.coins} tanga, +${view.xp} XP</div>
            <div class="lv-row">${btn("again", "ability", "⚔️", "Qayta jang")}${btn("close", "close", "✖", "Yopish")}</div>`
-        : `<div class="lv-hint"><b>${me.name}</b> navbati • dushmanni tanlang</div>
+        : `<div class="lv-hint">${view.warning ? `<b style="color:#facc15">${view.warning}</b><br>` : ""}<b>${me.name}</b> navbati • dushmanni tanlang</div>
            <div class="lv-row">${btn("attack", "attack", "🗡", "Zarba")}${btn("guard", "guard", "🛡", "Himoya")}${btn("ability", "ability", "✨", me.ability, me.energy < 2)}${btn("close", "close", "✖", "Yopish")}</div>`}`;
   }
 

@@ -1,3 +1,4 @@
+from datetime import datetime, timezone
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -11,6 +12,7 @@ from app.database import get_db
 from app.models import BattleLog, Player, PlayerCard, TeamSlot
 from app.routers.arena import wins_today
 from app.services.battle import PAID_WINS_PER_DAY, TRAINING_TIERS
+from app.services.boss import BOSSES, BossFight
 from app.services.live_battle import Fight
 from app.services.missions import increment_mission
 from app.services.progression import apply_xp_and_level_up
@@ -23,6 +25,32 @@ class StartIn(BaseModel):
     tier_code: str
 
 
+async def boss_wins(db: AsyncSession, player_id: int) -> tuple[set[str], set[str]]:
+    """(yengilgan bosslar, bugun yengilganlari)"""
+    today = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
+    base = select(BattleLog.opponent_code).where(
+        BattleLog.player_id == player_id, BattleLog.won.is_(True),
+        BattleLog.opponent_code.in_(list(BOSSES)))
+    ever = set((await db.execute(base)).scalars().all())
+    now = set((await db.execute(base.where(BattleLog.created_at >= today))).scalars().all())
+    return ever, now
+
+
+def is_open(code: str, beaten: set[str]) -> bool:
+    order = list(BOSSES)
+    i = order.index(code)
+    return i == 0 or order[i - 1] in beaten
+
+
+@router.get("/bosses")
+async def bosses(auth=Depends(get_current_player), db: AsyncSession = Depends(get_db)):
+    ever, today = await boss_wins(db, auth[0].id)
+    return [{"code": code, "name": b["name"], "world": b["world"], "element": b["element"],
+             "unlocked": is_open(code, ever), "beaten": code in ever, "done_today": code in today,
+             "reward": b["daily_coins"] if code in ever else b["first_coins"]}
+            for code, b in BOSSES.items()]
+
+
 class ActIn(BaseModel):
     action: Literal["attack", "ability", "guard"]
     target: str | None = None
@@ -31,7 +59,12 @@ class ActIn(BaseModel):
 @router.post("")
 async def start(payload: StartIn, auth=Depends(get_current_player), db: AsyncSession = Depends(get_db)):
     player: Player = auth[0]
-    if payload.tier_code not in TRAINING_TIERS:
+    is_boss = payload.tier_code in BOSSES
+    if is_boss:
+        ever, _ = await boss_wins(db, player.id)
+        if not is_open(payload.tier_code, ever):
+            raise HTTPException(400, "Avval oldingi bossni yenging.")
+    elif payload.tier_code not in TRAINING_TIERS:
         raise HTTPException(400, "Bunday jang yo‘q.")
     res = await db.execute(
         select(TeamSlot).where(TeamSlot.player_id == player.id)
@@ -40,7 +73,8 @@ async def start(payload: StartIn, auth=Depends(get_current_player), db: AsyncSes
     team = [(s.slot_index, s.player_card, s.player_card.hero) for s in res.scalars().all()]
     if not team:
         raise HTTPException(400, "Avval jamoaga kamida 1 qahramon qo‘shing.")
-    fight = FIGHTS[player.id] = Fight(team, payload.tier_code, player.level)
+    fight = FIGHTS[player.id] = (BossFight(team, payload.tier_code) if is_boss
+                                 else Fight(team, payload.tier_code, player.level))
     return fight.view()
 
 
@@ -59,11 +93,18 @@ async def act(payload: ActIn, auth=Depends(get_current_player), db: AsyncSession
     if not fight.done or FIGHTS.pop(player.id, None) is None:
         return view
 
-    tier = TRAINING_TIERS[fight.tier_code]
-    coins, xp = (tier["reward_coins"], tier["reward_xp"]) if fight.won else (5, 10)
     await db.refresh(player, with_for_update=True)
-    if fight.won and await wins_today(db, player.id) >= PAID_WINS_PER_DAY:
-        coins, xp = 5, 10
+    coins, xp = 5, 10
+    if fight.won and fight.tier_code in BOSSES:
+        boss = BOSSES[fight.tier_code]
+        ever, today = await boss_wins(db, player.id)
+        if fight.tier_code not in ever:
+            coins, xp = boss["first_coins"], boss["first_coins"] // 2
+        elif fight.tier_code not in today:
+            coins, xp = boss["daily_coins"], boss["daily_coins"]
+    elif fight.won and await wins_today(db, player.id) < PAID_WINS_PER_DAY:
+        tier = TRAINING_TIERS[fight.tier_code]
+        coins, xp = tier["reward_coins"], tier["reward_xp"]
     player.battles_played += 1
     if fight.won:
         player.wins += 1
