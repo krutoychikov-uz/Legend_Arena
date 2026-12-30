@@ -235,6 +235,15 @@ HERO_CATALOG: list[dict] = [
     },
 ]
 
+# Soyalar vodiysi: qolgan 5 qahramon
+HERO_CATALOG += [
+    {'code': 'mist_child', 'name': 'Tuman', 'title': 'Tuman bolasi', 'element': 'Aero', 'role': 'Striker', 'rarity': 1, 'base_attack': 26, 'base_defense': 22, 'base_speed': 24, 'ability_name': 'Tuman pardasi', 'ability_desc': 'Tuman ichidan bexosdan uradi: 1.35x zarar.', 'accent_color': '#94a3b8', 'lore': 'Vodiy tumanida adashganlarni yo‘lga boshlaydi.'},
+    {'code': 'raven_herald', 'name': 'Korva', 'title': 'Qarg‘a elchisi', 'element': 'Void', 'role': 'Striker', 'rarity': 1, 'base_attack': 26, 'base_defense': 22, 'base_speed': 24, 'ability_name': 'Qora pat', 'ability_desc': 'O‘tkir qora patlar yog‘iladi: 1.35x zarar.', 'accent_color': '#a78bfa', 'lore': 'Qarg‘alar orqali tun xabarlarini yetkazadi.'},
+    {'code': 'root_keeper', 'name': 'Dravo', 'title': 'Qabr qo‘riqchisi', 'element': 'Geo', 'role': 'Vanguard', 'rarity': 2, 'base_attack': 36, 'base_defense': 30, 'base_speed': 30, 'ability_name': 'Tosh qo‘l', 'ability_desc': 'Yerdan tosh musht chiqadi: 1.35x zarar.', 'accent_color': '#a8a29e', 'lore': 'Qadimiy darvozani asrlar davomida qo‘riqlaydi.'},
+    {'code': 'moon_hunter', 'name': 'Lunara', 'title': 'Oy ovchisi', 'element': 'Void', 'role': 'Striker', 'rarity': 3, 'base_attack': 44, 'base_defense': 28, 'base_speed': 44, 'ability_name': 'Hilol o‘qi', 'ability_desc': 'Oy nuridan yasalgan o‘q: 1.45x zarar.', 'accent_color': '#c4b5fd', 'lore': 'Faqat oysiz kechalarda ovga chiqadi.'},
+    {'code': 'night_knight', 'name': 'Morven', 'title': 'Tun ritsari', 'element': 'Void', 'role': 'Vanguard', 'rarity': 4, 'base_attack': 52, 'base_defense': 52, 'base_speed': 38, 'ability_name': 'Tun qalqoni', 'ability_desc': 'Soya qilichining og‘ir zarbasi: 1.55x zarar.', 'accent_color': '#7c3aed', 'lore': 'Hukmdorga qarshi chiqqan yagona ritsar.'},
+]
+
 STARTER_HERO_CODES = ["spark_cadet", "iron_sentinel", "pulse_scout"]
 
 

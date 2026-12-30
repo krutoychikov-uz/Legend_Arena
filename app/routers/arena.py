@@ -115,6 +115,11 @@ async def start_training_battle(
 REWARDS = {"origin": 500, "shadow": 300, "ice": 700, "fire": 900, "sky": 1200, "forest": 1500}
 
 
+# Soyalar vodiysi 5 tadan 10 taga ko'paydi: avval 5/5 yig'ganlar huquqini saqlaydi
+SHADOW_OLD = ["pulse_scout", "gale_archer", "shadow_weaver", "titan_vanguard", "void_sovereign"]
+SHADOW_CUTOFF = datetime(2027, 1, 2, tzinfo=timezone.utc)
+
+
 async def world_state(db: AsyncSession, player_id: int) -> list[dict]:
     from app.models import Hero, WorldReward
     from app.worlds import WORLDS
@@ -125,12 +130,22 @@ async def world_state(db: AsyncSession, player_id: int) -> list[dict]:
         .where(PlayerCard.player_id == player_id)
     )
     owned = set(res.scalars().all())
+    res = await db.execute(
+        select(func.count(PlayerCard.id))
+        .join(Hero, PlayerCard.hero_id == Hero.id)
+        .where(PlayerCard.player_id == player_id, Hero.code.in_(SHADOW_OLD),
+               PlayerCard.acquired_at < SHADOW_CUTOFF)
+    )
+    old_shadow = res.scalar_one() == len(SHADOW_OLD)
     res = await db.execute(select(WorldReward.world_id).where(WorldReward.player_id == player_id))
     claimed = set(res.scalars().all())
+    legacy = old_shadow or "shadow" in claimed or any(c in owned for c in WORLDS[2]["heroes"])
     return [
         {**w, "total": len(w["heroes"]), "owned": [c for c in w["heroes"] if c in owned],
          "reward": REWARDS[w["id"]], "claimed": w["id"] in claimed,
-         "unlocked": i == 0 or all(c in owned for c in WORLDS[i - 1]["heroes"])}
+         "legacy": w["id"] == "shadow" and legacy,
+         "unlocked": i == 0 or (w["id"] == "ice" and legacy)
+         or all(c in owned for c in WORLDS[i - 1]["heroes"])}
         for i, w in enumerate(WORLDS)
     ]
 
@@ -154,7 +169,7 @@ async def claim_world_reward(
 
     player, _ = auth_ctx
     world = next((w for w in await world_state(db, player.id) if w["id"] == world_id), None)
-    if not world or len(world["owned"]) < world["total"]:
+    if not world or (len(world["owned"]) < world["total"] and not world["legacy"]):
         raise HTTPException(status_code=400, detail="Olam hali to‘liq yig‘ilmagan.")
     if world["claimed"]:
         raise HTTPException(status_code=400, detail="Mukofot allaqachon olingan.")

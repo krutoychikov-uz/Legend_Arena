@@ -75,7 +75,7 @@ async function renderWorlds() {
         <div style="height:8px;border-radius:4px;background:rgba(255,255,255,.12);margin-top:12px;">
           <div style="height:100%;width:${pct}%;border-radius:4px;background:${color};"></div>
         </div>
-        ${done === w.total ? (w.claimed
+        ${done === w.total || w.legacy ? (w.claimed
           ? `<p style="margin-top:12px;">Mukofot olingan</p>`
           : `<button data-claim="${w.id}" style="margin-top:12px;width:100%;padding:10px;border:0;border-radius:12px;background:${color};color:#111;font-weight:800;">◆ ${w.reward} olish</button>`) : ""}
       </article>`;
