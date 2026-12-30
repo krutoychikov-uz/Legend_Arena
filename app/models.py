@@ -185,3 +185,12 @@ class WeeklyReward(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     player_id: Mapped[int] = mapped_column(ForeignKey("players.id", ondelete="CASCADE"), nullable=False, index=True)
     week: Mapped[str] = mapped_column(String(10), nullable=False)
+
+
+class PlayerCustom(Base):
+    __tablename__ = "player_custom"
+
+    player_id: Mapped[int] = mapped_column(ForeignKey("players.id", ondelete="CASCADE"), primary_key=True)
+    nickname: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    avatar: Mapped[str | None] = mapped_column(Text, nullable=True)
+    name_changes: Mapped[int] = mapped_column(Integer, default=0, nullable=False)

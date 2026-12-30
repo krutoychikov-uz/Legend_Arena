@@ -10,7 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import get_settings
 from app.database import get_db
-from app.models import Player
+from app.models import Player, PlayerCustom
 from app.seed import grant_starter_pack
 from app.services.missions import ensure_daily_missions
 from app.services.referral import reward_referral
@@ -161,7 +161,8 @@ async def get_current_player(
         if player.username != tg_user.username:
             player.username = tg_user.username
             changed = True
-        if player.display_name != tg_user.display_name:
+        custom = await db.get(PlayerCustom, player.id)
+        if not (custom and custom.nickname) and player.display_name != tg_user.display_name:
             player.display_name = tg_user.display_name
             changed = True
         await ensure_daily_missions(db, player.id)

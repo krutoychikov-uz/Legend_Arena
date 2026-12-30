@@ -183,7 +183,8 @@ ${LegendArt.renderHeroSVG(card.hero)}
   // Profile tab
   document.getElementById("profile-display-name").textContent = p.display_name;
   document.getElementById("profile-username").textContent = `@${p.username}`;
-if (tg?.initDataUnsafe?.user?.photo_url) document.getElementById("profile-avatar").innerHTML = "<img src='" + tg.initDataUnsafe.user.photo_url + "' style='width:100%;height:100%;border-radius:50%;object-fit:cover'>";
+  const photo = p.avatar || tg?.initDataUnsafe?.user?.photo_url;
+  if (photo) document.getElementById("profile-avatar").innerHTML = "<img src='" + photo + "' style='width:100%;height:100%;border-radius:50%;object-fit:cover'>";
   document.getElementById("prof-level").textContent = p.level;
   document.getElementById("prof-coins").textContent = p.coins;
   document.getElementById("prof-wins").textContent = p.wins;
@@ -701,6 +702,7 @@ async function loadLeaderboard() {
       <div class="glass-card lb-row ${e.is_me ? "me" : ""}">
         <div class="lb-left">
           <div class="rank-badge">#${e.rank}</div>
+          ${e.avatar ? `<img src="${e.avatar}" alt="" style="width:32px;height:32px;border-radius:50%;object-fit:cover">` : ""}
           <div>
             <div style="font-weight:800;font-size:13px;">${esc(e.name)} ${e.is_me ? "(Siz)" : ""}</div>
             <div style="font-size:11px;color:#94a3b8;">${e.icon} ${e.league}</div>

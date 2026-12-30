@@ -7,7 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth import get_current_player
 from app.database import get_db
-from app.models import BattleLog, Player, WeeklyReward
+from app.models import BattleLog, Player, PlayerCustom, WeeklyReward
 
 router = APIRouter(prefix="/api", tags=["leaderboard"])
 
@@ -92,11 +92,15 @@ async def get_leaderboard(
     top = ranking[:50]
     res = await db.execute(select(Player).where(Player.id.in_([pid for pid, _ in top])))
     players = {p.id: p for p in res.scalars().all()}
+    res = await db.execute(select(PlayerCustom.player_id, PlayerCustom.avatar)
+                           .where(PlayerCustom.player_id.in_([pid for pid, _ in top])))
+    avatars = dict(res.all())
     entries = []
     for rank, (pid, points) in enumerate(top, start=1):
         lg = league_of(totals[pid])
         entries.append({"rank": rank, "name": players[pid].display_name, "points": points,
-                        "league": lg[1], "icon": lg[2], "is_me": pid == player.id})
+                        "league": lg[1], "icon": lg[2], "is_me": pid == player.id,
+                        "avatar": avatars.get(pid)})
 
     my_points = dict(ranking).get(player.id, 0)
     my_total = totals.get(player.id, 0)

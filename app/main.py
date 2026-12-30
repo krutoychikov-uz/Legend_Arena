@@ -12,7 +12,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.database import AsyncSessionLocal, Base, engine
-from app.routers import arena, collection, gacha, leaderboard, live, missions, profile
+from app.routers import arena, collection, customize, gacha, leaderboard, live, missions, profile
 from app.seed import seed_heroes
 BASE_DIR = Path(__file__).resolve().parent.parent
 STATIC_DIR = BASE_DIR / "static"
@@ -60,6 +60,7 @@ app.include_router(arena.router)
 app.include_router(missions.router)
 app.include_router(leaderboard.router)
 app.include_router(live.router)
+app.include_router(customize.router)
 
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 

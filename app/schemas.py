@@ -55,6 +55,8 @@ class PlayerProfileOut(BaseModel):
     telegram_id: int
     username: str
     display_name: str
+    avatar: str | None = None
+    name_price: int = 0
     level: int
     xp: int
     xp_to_next: int

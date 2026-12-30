@@ -5,7 +5,8 @@ from sqlalchemy.orm import selectinload
 
 from app.auth import get_current_player
 from app.database import get_db
-from app.models import BattleLog, Hero, Player, PlayerCard, TeamSlot
+from app.models import BattleLog, Hero, Player, PlayerCard, PlayerCustom, TeamSlot
+from app.routers.customize import NAME_PRICE
 from app.schemas import (
     BattleLogSummaryOut,
     HeroOut,
@@ -117,11 +118,15 @@ async def get_profile(
         for b in logs_res.scalars().all()
     ]
 
+    custom = await db.get(PlayerCustom, player.id)
+
     return PlayerProfileOut(
         id=player.id,
         telegram_id=player.telegram_id,
         username=player.username,
         display_name=player.display_name,
+        avatar=custom.avatar if custom else None,
+        name_price=NAME_PRICE if custom and custom.name_changes else 0,
         level=player.level,
         xp=player.xp,
         xp_to_next=xp_required_for_level(player.level),
