@@ -1,0 +1,77 @@
+from typing import Literal
+
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
+
+from app.auth import get_current_player
+from app.database import get_db
+from app.models import BattleLog, Player, PlayerCard, TeamSlot
+from app.routers.arena import wins_today
+from app.services.battle import PAID_WINS_PER_DAY, TRAINING_TIERS
+from app.services.live_battle import Fight
+from app.services.missions import increment_mission
+from app.services.progression import apply_xp_and_level_up
+
+router = APIRouter(prefix="/api/arena/live", tags=["live"])
+FIGHTS: dict[int, Fight] = {}  # server qayta ishga tushsa, boshlangan janglar o'chadi
+
+
+class StartIn(BaseModel):
+    tier_code: str
+
+
+class ActIn(BaseModel):
+    action: Literal["attack", "ability", "guard"]
+    target: str | None = None
+
+
+@router.post("")
+async def start(payload: StartIn, auth=Depends(get_current_player), db: AsyncSession = Depends(get_db)):
+    player: Player = auth[0]
+    if payload.tier_code not in TRAINING_TIERS:
+        raise HTTPException(400, "Bunday jang yo‘q.")
+    res = await db.execute(
+        select(TeamSlot).where(TeamSlot.player_id == player.id)
+        .options(selectinload(TeamSlot.player_card).selectinload(PlayerCard.hero))
+        .order_by(TeamSlot.slot_index))
+    team = [(s.slot_index, s.player_card, s.player_card.hero) for s in res.scalars().all()]
+    if not team:
+        raise HTTPException(400, "Avval jamoaga kamida 1 qahramon qo‘shing.")
+    fight = FIGHTS[player.id] = Fight(team, payload.tier_code, player.level)
+    return fight.view()
+
+
+@router.post("/act")
+async def act(payload: ActIn, auth=Depends(get_current_player), db: AsyncSession = Depends(get_db)):
+    player: Player = auth[0]
+    fight = FIGHTS.get(player.id)
+    if not fight:
+        raise HTTPException(400, "Jang topilmadi. Qaytadan boshlang.")
+    if not fight.done:
+        try:
+            fight.act(payload.action, payload.target)
+        except ValueError as e:
+            raise HTTPException(400, str(e))
+    view = fight.view()
+    if not fight.done or FIGHTS.pop(player.id, None) is None:
+        return view
+
+    tier = TRAINING_TIERS[fight.tier_code]
+    coins, xp = (tier["reward_coins"], tier["reward_xp"]) if fight.won else (5, 10)
+    await db.refresh(player, with_for_update=True)
+    if fight.won and await wins_today(db, player.id) >= PAID_WINS_PER_DAY:
+        coins, xp = 5, 10
+    player.battles_played += 1
+    if fight.won:
+        player.wins += 1
+        await increment_mission(db, player.id, "daily_win_1", 1)
+    await increment_mission(db, player.id, "daily_battle_3", 1)
+    player.coins += coins
+    apply_xp_and_level_up(player, xp)
+    db.add(BattleLog(player_id=player.id, opponent_code=fight.tier_code, opponent_name=fight.tier_name,
+                     won=fight.won, rounds=fight.rounds, xp_earned=xp, coins_earned=coins))
+    await db.commit()
+    return {**view, "coins": coins, "xp": xp}
