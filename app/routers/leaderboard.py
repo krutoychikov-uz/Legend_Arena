@@ -12,14 +12,28 @@ from app.models import BattleLog, Player, WeeklyReward
 router = APIRouter(prefix="/api", tags=["leaderboard"])
 
 TASHKENT = timezone(timedelta(hours=5))
-# (kerakli ball, nomi, belgi, hafta mukofoti) — yuqoridan pastga
-LEAGUES = [
-    (5000, "Afsona", "👑", 1500),
-    (3000, "Olmos", "💎", 800),
-    (1500, "Oltin", "🥇", 400),
-    (500, "Kumush", "🥈", 200),
-    (1, "Bronza", "🥉", 80),
+# (nomi, belgi, liga kengligi (ball), hafta mukofoti) — pastdan yuqoriga
+TIERS = [
+    ("Bronza", "🥉", 1000, 80),
+    ("Kumush", "🥈", 5000, 200),
+    ("Oltin", "🥇", 15000, 400),
+    ("Olmos", "💎", 30000, 800),
+    ("Afsona", "👑", 50000, 1500),
 ]
+
+
+def build_leagues():
+    """Har ligani 5 bo'limga ajratadi: 5 (eng past) dan 1 (eng yuqori) gacha."""
+    leagues, start = [], 0
+    for name, icon, size, reward in TIERS:
+        for i in range(5):
+            leagues.append((max(1, start + i * size // 5), f"{name} {5 - i}", icon, reward))
+        start += size
+    return leagues[::-1]
+
+
+# (kerakli ball, nomi, belgi, hafta mukofoti) — yuqoridan pastga
+LEAGUES = build_leagues()
 
 
 def week_start() -> datetime:
@@ -34,11 +48,11 @@ def league_of(points: int):
 
 
 async def weekly_points(db: AsyncSession, start: datetime, end: datetime) -> list[tuple[int, int]]:
-    # faqat mukofotli g'alabalar (coins > 5), shuning uchun cheksiz "farm" qilib bo'lmaydi
+    # har bir g'alaba hisoblanadi; limitdan keyingisi 10 ball (xp) beradi
     total = func.sum(BattleLog.xp_earned)
     res = await db.execute(
         select(BattleLog.player_id, total)
-        .where(BattleLog.won.is_(True), BattleLog.coins_earned > 5,
+        .where(BattleLog.won.is_(True),
                BattleLog.created_at >= start, BattleLog.created_at < end)
         .group_by(BattleLog.player_id)
         .order_by(total.desc(), func.max(BattleLog.created_at))
