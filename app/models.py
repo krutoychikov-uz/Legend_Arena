@@ -194,3 +194,13 @@ class PlayerCustom(Base):
     nickname: Mapped[str | None] = mapped_column(String(20), nullable=True)
     avatar: Mapped[str | None] = mapped_column(Text, nullable=True)
     name_changes: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+
+
+class StarPayment(Base):
+    __tablename__ = "star_payments"
+
+    charge_id: Mapped[str] = mapped_column(String(255), primary_key=True)
+    player_id: Mapped[int] = mapped_column(ForeignKey("players.id"), nullable=False, index=True)
+    stars: Mapped[int] = mapped_column(Integer, nullable=False)
+    coins: Mapped[int] = mapped_column(Integer, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)

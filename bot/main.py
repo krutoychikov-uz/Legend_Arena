@@ -14,6 +14,7 @@ from app.config import get_settings
 from app.database import AsyncSessionLocal
 from app.services.referral import remember_invite, share_url
 from bot.duel import router as duel_router
+from bot.shop import router as shop_router
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("legend_arena_bot")
@@ -21,6 +22,7 @@ logger = logging.getLogger("legend_arena_bot")
 settings = get_settings()
 dp = Dispatcher()
 dp.include_router(duel_router)
+dp.include_router(shop_router)
 
 
 def build_launch_keyboard(message: Message) -> InlineKeyboardMarkup | None:
@@ -83,6 +85,8 @@ async def handle_help(message: Message) -> None:
         "/start — Boshlash\n"
         "/arena — O‘yinni ochish\n"
         "/duel — Guruhda xabarga javob qilib duelga chaqirish\n"
+        "/paysupport — To‘lov bo‘yicha yordam\n"
+        "/terms — Do‘kon shartlari\n"
         "/help — Yordam",
         parse_mode="HTML",
     )

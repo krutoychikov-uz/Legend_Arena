@@ -43,7 +43,7 @@ async def get_training_tiers(
     ]
 
 
-@router.post("/battle", response_model=BattleResultOut)
+# eski avtomatik jang manzili yopildi (skript bilan farm qilish mumkin edi)
 async def start_training_battle(
     payload: BattleStartIn,
     auth_ctx: tuple[Player, bool] = Depends(get_current_player),
