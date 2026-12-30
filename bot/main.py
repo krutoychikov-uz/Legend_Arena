@@ -1,7 +1,8 @@
 import asyncio
+import html
 import logging
 from aiogram import Bot, Dispatcher
-from aiogram.filters import Command, CommandStart
+from aiogram.filters import Command, CommandObject, CommandStart
 from aiogram.types import (
     InlineKeyboardButton,
     InlineKeyboardMarkup,
@@ -10,6 +11,8 @@ from aiogram.types import (
     WebAppInfo,
 )
 from app.config import get_settings
+from app.database import AsyncSessionLocal
+from app.services.referral import remember_invite, share_url
 from bot.duel import router as duel_router
 
 logging.basicConfig(level=logging.INFO)
@@ -31,16 +34,28 @@ def build_launch_keyboard(message: Message) -> InlineKeyboardMarkup | None:
                     text="⚔️ O‘yinni boshlash",
                     web_app=WebAppInfo(url=settings.WEBAPP_URL),
                 )
-            ]
+            ],
+            [
+                InlineKeyboardButton(
+                    text="👥 Do‘stni taklif qilish",
+                    url=share_url(message.chat.id),
+                )
+            ],
         ]
     )
 
 
 @dp.message(CommandStart())
-async def handle_start(message: Message) -> None:
+async def handle_start(message: Message, command: CommandObject) -> None:
+    if message.chat.type == "private" and message.from_user:
+        try:
+            async with AsyncSessionLocal() as db:
+                await remember_invite(db, message.from_user.id, command.args)
+        except Exception:
+            logger.exception("Referral saqlanmadi")
     user_name = message.from_user.first_name if message.from_user else "Guardian"
     text = (
-        f"⚡ <b>LEGEND ARENA</b>ga xush kelibsiz, {user_name}!\n\n"
+        f"⚡ <b>LEGEND ARENA</b>ga xush kelibsiz, {html.escape(user_name)}!\n\n"
         "3 qahramonli jamoa tuzing, Aether kapsulalaridan 1★–5★ qahramonlar oling, "
         "kunlik topshiriqlarni bajaring va reytingda yuqoriga chiqing.\n\n"
         "Arenaga kirish uchun pastdagi tugmani bosing:"

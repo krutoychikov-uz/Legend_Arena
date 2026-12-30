@@ -13,6 +13,12 @@ from app.schemas import (
     PlayerProfileOut,
     TeamSlotOut,
 )
+from app.services.referral import (
+    INVITEE_COINS,
+    INVITER_COINS,
+    referral_count,
+    share_url,
+)
 from app.services.progression import compute_card_stats, xp_required_for_level
 
 router = APIRouter(prefix="/api", tags=["profile"])
@@ -47,6 +53,20 @@ def serialize_card(card: PlayerCard, slot_index: int | None = None) -> PlayerCar
             lore=hero.lore,
         ),
     )
+
+
+@router.get("/referral")
+async def get_referral(
+    auth_ctx: tuple[Player, bool] = Depends(get_current_player),
+    db: AsyncSession = Depends(get_db),
+):
+    player, _ = auth_ctx
+    return {
+        "share_url": share_url(player.telegram_id),
+        "count": await referral_count(db, player.telegram_id),
+        "inviter_coins": INVITER_COINS,
+        "invitee_coins": INVITEE_COINS,
+    }
 
 
 @router.get("/profile", response_model=PlayerProfileOut)

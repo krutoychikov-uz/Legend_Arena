@@ -13,6 +13,7 @@ from app.database import get_db
 from app.models import Player
 from app.seed import grant_starter_pack
 from app.services.missions import ensure_daily_missions
+from app.services.referral import reward_referral
 
 
 @dataclass
@@ -152,6 +153,7 @@ async def get_current_player(
         await db.flush()
         await grant_starter_pack(db, player.id)
         await ensure_daily_missions(db, player.id)
+        await reward_referral(db, player)
         await db.commit()
         await db.refresh(player)
     else:

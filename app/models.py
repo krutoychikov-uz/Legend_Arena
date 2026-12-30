@@ -160,3 +160,19 @@ class GachaPity(Base):
     player_id: Mapped[int] = mapped_column(ForeignKey("players.id"), primary_key=True)
     pulls: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     target: Mapped[int] = mapped_column(Integer, nullable=False)
+
+
+class FreeCapsule(Base):
+    __tablename__ = "free_capsules"
+
+    player_id: Mapped[int] = mapped_column(ForeignKey("players.id"), primary_key=True)
+    stock: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
+    last_refill: Mapped[int] = mapped_column(Integer, nullable=False)
+
+
+class Referral(Base):
+    __tablename__ = "referrals"
+
+    invitee_telegram_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    inviter_telegram_id: Mapped[int] = mapped_column(BigInteger, index=True, nullable=False)
+    rewarded: Mapped[int] = mapped_column(Integer, default=0, nullable=False)

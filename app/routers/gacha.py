@@ -7,10 +7,22 @@ from app.database import get_db
 from app.models import Player, TeamSlot
 from app.routers.profile import serialize_card
 from app.schemas import CapsuleOpenIn, CapsuleOpenOut, CapsuleResultOut
-from app.services.gacha import open_capsule
+from app.services.gacha import free_status, open_capsule, refill_free
 from app.services.progression import xp_required_for_level
 
 router = APIRouter(prefix="/api/gacha", tags=["gacha"])
+
+
+@router.get("/free")
+async def get_free_capsule(
+    auth_ctx: tuple[Player, bool] = Depends(get_current_player),
+    db: AsyncSession = Depends(get_db),
+):
+    player, _ = auth_ctx
+    await db.refresh(player, with_for_update=True)
+    free = await refill_free(db, player.id)
+    await db.commit()
+    return free_status(free)
 
 
 @router.post("/open", response_model=CapsuleOpenOut)

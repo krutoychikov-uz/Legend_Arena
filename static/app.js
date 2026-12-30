@@ -413,6 +413,57 @@ function openTenModal(results) {
   });
 }
 
+async function loadReferral() {
+  try {
+    const res = await api("/api/referral");
+    document.getElementById("ref-info").textContent =
+      `Siz +${res.inviter_coins} ◆, do‘stingiz +${res.invitee_coins} ◆ oladi • Taklif qilinganlar: ${res.count}`;
+    const btn = document.getElementById("btn-invite");
+    btn.disabled = false;
+    btn.onclick = () => {
+      if (tg && tg.openTelegramLink) tg.openTelegramLink(res.share_url);
+      else window.open(res.share_url, "_blank");
+    };
+  } catch (_) {
+    document.getElementById("ref-info").textContent = "Havolani yuklab bo‘lmadi.";
+  }
+}
+
+const freeCapsule = { stock: 0, max: 5, readyAt: 0, loading: false };
+
+async function loadFreeCapsule() {
+  if (freeCapsule.loading) return;
+  freeCapsule.loading = true;
+  try {
+    const res = await api("/api/gacha/free");
+    freeCapsule.stock = res.stock;
+    freeCapsule.max = res.max;
+    freeCapsule.readyAt = res.next_in ? Date.now() + res.next_in * 1000 : 0;
+    renderFreeCapsule();
+  } catch (_) {
+    freeCapsule.readyAt = Date.now() + 30000;
+  }
+  freeCapsule.loading = false;
+}
+
+function renderFreeCapsule() {
+  const btn = document.getElementById("btn-summon-free");
+  const info = document.getElementById("free-info");
+  const left = Math.max(0, Math.ceil((freeCapsule.readyAt - Date.now()) / 1000));
+  const pad = (n) => String(n).padStart(2, "0");
+  const timer = `${Math.floor(left / 3600)}:${pad(Math.floor((left % 3600) / 60))}:${pad(left % 60)}`;
+  btn.disabled = freeCapsule.stock < 1;
+  btn.textContent = freeCapsule.stock > 0 ? "Bepul ochish" : `Kutish: ${timer}`;
+  info.textContent = `Zaxira ${freeCapsule.stock}/${freeCapsule.max}` +
+    (freeCapsule.stock > 0 && freeCapsule.readyAt ? ` • Yangisi: ${timer}` : " • Har 2 soatda 1 ta");
+}
+
+function tickFreeCapsule() {
+  if (!freeCapsule.readyAt) return;
+  if (Date.now() >= freeCapsule.readyAt) loadFreeCapsule();
+  else renderFreeCapsule();
+}
+
 async function summonCapsule(capsuleType) {
   haptic("medium");
   try {
@@ -656,6 +707,11 @@ function bindEvents() {
   });
 
   document.getElementById("btn-summon-standard").addEventListener("click", () => summonCapsule("standard"));
+  document.getElementById("btn-summon-free").addEventListener("click", async (e) => {
+    e.currentTarget.disabled = true;
+    await summonCapsule("free");
+    await loadFreeCapsule();
+  });
   document.getElementById("btn-summon-ten").addEventListener("click", () => summonCapsule("ten"));
 
   document.querySelectorAll("#rarity-filters .filter-chip").forEach((chip) => {
@@ -709,6 +765,10 @@ async function initApp() {
   } catch (err) {
     showToast(err.message);
   }
+
+  loadReferral();
+  await loadFreeCapsule();
+  setInterval(tickFreeCapsule, 1000);
 }
 
 document.addEventListener("DOMContentLoaded", initApp);

@@ -1,13 +1,15 @@
 import random
+import time
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
-from app.models import GachaPity, Hero, Player, PlayerCard
+from app.models import FreeCapsule, GachaPity, Hero, Player, PlayerCard
 from app.services.missions import increment_mission
 from app.services.progression import apply_xp_and_level_up
 
 STANDARD_WEIGHTS = {1: 45, 2: 30, 3: 17, 4: 6, 5: 2}
 
 CAPSULE_CONFIG = {
+    "free": {"cost": 0, "count": 1},
     "standard": {"cost": 120, "count": 1},
     "ten": {"cost": 1200, "count": 10},
 }
@@ -16,6 +18,30 @@ CAPSULE_CONFIG = {
 PITY_MIN, PITY_MAX = 50, 90
 
 MAX_CARD_LEVEL = 10
+
+# Bepul kapsula: har 2 soatda 1 ta, zaxirada ko'pi bilan 5 ta
+FREE_PERIOD, FREE_MAX = 2 * 60 * 60, 5
+
+
+async def refill_free(db: AsyncSession, player_id: int) -> FreeCapsule:
+    now = int(time.time())
+    free = await db.get(FreeCapsule, player_id)
+    if free is None:
+        free = FreeCapsule(player_id=player_id, stock=1, last_refill=now)
+        db.add(free)
+    gained = (now - free.last_refill) // FREE_PERIOD
+    free.stock = min(FREE_MAX, free.stock + gained)
+    free.last_refill += gained * FREE_PERIOD
+    if free.stock >= FREE_MAX:
+        free.last_refill = now
+    return free
+
+
+def free_status(free: FreeCapsule) -> dict:
+    next_in = 0
+    if free.stock < FREE_MAX:
+        next_in = max(0, free.last_refill + FREE_PERIOD - int(time.time()))
+    return {"stock": free.stock, "max": FREE_MAX, "next_in": next_in}
 
 
 async def open_capsule(
@@ -38,6 +64,12 @@ async def open_capsule(
     world = next((w for w in await world_state(db, player.id) if w["id"] == world_id), None)
     if not world or not world["unlocked"]:
         raise ValueError("Bu olam hali qulflangan.")
+
+    if capsule_type == "free":
+        free = await refill_free(db, player.id)
+        if free.stock < 1:
+            raise ValueError("Bepul kapsula hali tayyor emas.")
+        free.stock -= 1
 
     player.coins -= cost
 
