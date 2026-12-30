@@ -10,7 +10,7 @@ from sqlalchemy.orm import selectinload
 from app.auth import get_current_player
 from app.database import get_db
 from app.models import BattleLog, Player, PlayerCard, TeamSlot
-from app.routers.arena import wins_today
+from app.routers.arena import wins_today, world_state
 from app.services.battle import PAID_WINS_PER_DAY, TRAINING_TIERS
 from app.services.boss import BOSSES, BossFight
 from app.services.live_battle import Fight
@@ -36,17 +36,18 @@ async def boss_wins(db: AsyncSession, player_id: int) -> tuple[set[str], set[str
     return ever, now
 
 
-def is_open(code: str, beaten: set[str]) -> bool:
-    order = list(BOSSES)
-    i = order.index(code)
-    return i == 0 or order[i - 1] in beaten
+async def open_bosses(db: AsyncSession, player_id: int, beaten: set[str]) -> set[str]:
+    """Boss o'z olami ochilganda ochiladi; avval yengilganlari ochiq qoladi."""
+    worlds = await world_state(db, player_id)
+    return {f"boss_{w['id']}" for w in worlds if w["unlocked"]} | beaten
 
 
 @router.get("/bosses")
 async def bosses(auth=Depends(get_current_player), db: AsyncSession = Depends(get_db)):
     ever, today = await boss_wins(db, auth[0].id)
+    opened = await open_bosses(db, auth[0].id, ever)
     return [{"code": code, "name": b["name"], "world": b["world"], "element": b["element"],
-             "unlocked": is_open(code, ever), "beaten": code in ever, "done_today": code in today,
+             "unlocked": code in opened, "beaten": code in ever, "done_today": code in today,
              "reward": b["daily_coins"] if code in ever else b["first_coins"]}
             for code, b in BOSSES.items()]
 
@@ -62,8 +63,8 @@ async def start(payload: StartIn, auth=Depends(get_current_player), db: AsyncSes
     is_boss = payload.tier_code in BOSSES
     if is_boss:
         ever, _ = await boss_wins(db, player.id)
-        if not is_open(payload.tier_code, ever):
-            raise HTTPException(400, "Avval oldingi bossni yenging.")
+        if payload.tier_code not in await open_bosses(db, player.id, ever):
+            raise HTTPException(400, "Avval bu boss olamini oching.")
     elif payload.tier_code not in TRAINING_TIERS:
         raise HTTPException(400, "Bunday jang yo‘q.")
     res = await db.execute(

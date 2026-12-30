@@ -19,9 +19,11 @@
             <h3>${LegendArt.elementSymbol(b.element)} ${b.name}</h3>
             <span class="tier-pwr">${b.world}</span>
           </div>
+          <img src="/static/images/enemies/${b.name.toLowerCase().replace(/[^a-z0-9]+/g, "_")}.jpg" alt="" onerror="this.remove()"
+               style="width:100%;height:160px;object-fit:cover;object-position:50% 20%;border-radius:12px;margin:8px 0${b.unlocked ? "" : ";filter:grayscale(1) brightness(.5)"}">
           <div class="tier-enemies">${b.done_today ? "Bugungi mukofot olingan ✅" : `${b.beaten ? "Kunlik" : "Birinchi g‘alaba"}: <strong>+${b.reward} ◆</strong>`}</div>
           <button class="btn btn-primary btn-full" data-boss="${b.code}" ${b.unlocked ? "" : "disabled"}>
-            ${b.unlocked ? "⚔️ Bossga qarshi" : "🔒 Oldingi bossni yenging"}
+            ${b.unlocked ? "⚔️ Bossga qarshi" : "🔒 Avval olamni oching"}
           </button>
         </div>`).join("");
       box.querySelectorAll("[data-boss]").forEach((btn) => {
