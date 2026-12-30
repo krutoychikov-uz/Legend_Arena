@@ -98,7 +98,7 @@ async def get_leaderboard(
     entries = []
     for rank, (pid, points) in enumerate(top, start=1):
         lg = league_of(totals[pid])
-        entries.append({"rank": rank, "name": players[pid].display_name, "points": points,
+        entries.append({"rank": rank, "name": players[pid].display_name, "points": points, "total": totals[pid],
                         "league": lg[1], "icon": lg[2], "is_me": pid == player.id,
                         "avatar": avatars.get(pid)})
 
@@ -116,6 +116,8 @@ async def get_leaderboard(
         "my_rank": next((i for i, (pid, _) in enumerate(ranking, 1) if pid == player.id), None),
         "my_points": my_points,
         "total_points": my_total,
+        "progress": (100 if not upcoming else
+                     int(100 * (my_total - (mine[0] if mine else 0)) / (upcoming[0] - (mine[0] if mine else 0)))),
         "league": f"{mine[2]} {mine[1]}" if mine else "Ligasiz",
         "next": {"name": upcoming[1], "need": upcoming[0] - my_total} if upcoming else None,
         "seconds_left": int((end - datetime.now(timezone.utc)).total_seconds()),

@@ -685,16 +685,23 @@ async function loadLeaderboard() {
   const container = document.getElementById("leaderboard-list");
   const days = Math.floor(data.seconds_left / 86400);
   const hours = Math.floor((data.seconds_left % 86400) / 3600);
+  const num = (n) => n.toLocaleString("ru-RU");
+  const [icon, ...words] = data.league.split(" ");
+  const league = words.join(" ") || data.league;
+  const stat = (label, value) => `<div class="lb-stat"><span>${label}</span><b>${value}</b></div>`;
   const head = `
-    <div class="glass-card" style="margin-bottom:8px;">
-      <div style="font-weight:900;font-size:16px;">${data.league} • ${data.total_points} ball</div>
-      <div style="font-size:12px;color:#7dd3fc;">Bu hafta: ${data.my_points} ball</div>
-      <div style="font-size:11px;color:#94a3b8;">
-        ${data.my_rank ? `O‘rningiz: #${data.my_rank}` : "Jangda g‘alaba qozonib reytingga kiring"}
-        ${data.next ? ` • ${data.next.name} ligasigacha ${data.next.need} ball` : ""}
+    <div class="lb-head">
+      <div class="lb-medal">${words.length ? icon : "🎯"}</div>
+      <div class="lb-league">${league}</div>
+      <div class="lb-progress"><i style="width:${data.progress}%"></i></div>
+      <div class="lb-next">${data.next ? `${data.next.name} gacha ${num(data.next.need)} ball` : "Eng yuqori bo‘lim"}</div>
+      <div class="lb-stats">
+        ${stat("Bu hafta", num(data.my_points))}
+        ${stat("Umumiy", num(data.total_points))}
+        ${stat("O‘rningiz", data.my_rank ? `#${data.my_rank}` : "—")}
       </div>
-      <div style="font-size:11px;color:#fcd34d;">⏳ Hafta tugashiga: ${days} kun ${hours} soat</div>
-      ${data.reward ? `<button class="btn btn-primary btn-full" id="btn-claim-week">🎁 ${data.reward.league} mukofoti: ${data.reward.coins} ◆</button>` : ""}
+      <div class="lb-timer">⏳ Hafta tugashiga: ${days} kun ${hours} soat</div>
+      ${data.reward ? `<button class="btn btn-primary btn-full" id="btn-claim-week" style="margin-top:12px">🎁 ${data.reward.league} mukofoti: ${data.reward.coins} ◆</button>` : ""}
     </div>`;
   const rows = data.entries
     .map(
@@ -708,7 +715,10 @@ async function loadLeaderboard() {
             <div style="font-size:11px;color:#94a3b8;">${e.icon} ${e.league}</div>
           </div>
         </div>
-        <div style="font-weight:800;font-size:13px;color:#7dd3fc;">${e.points} ball</div>
+        <div class="lb-score">
+          <b>${num(e.points)}</b><small>bu hafta</small>
+          <span>Umumiy: ${num(e.total)}</span>
+        </div>
       </div>`
     )
     .join("");
