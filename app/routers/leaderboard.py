@@ -60,11 +60,22 @@ async def weekly_points(db: AsyncSession, start: datetime, end: datetime) -> lis
     return [(pid, int(points)) for pid, points in res.all()]
 
 
+async def total_points(db: AsyncSession, before: datetime) -> dict[int, int]:
+    """Liga uchun umumiy ball: hech qachon nolga tushmaydi."""
+    res = await db.execute(
+        select(BattleLog.player_id, func.sum(BattleLog.xp_earned))
+        .where(BattleLog.won.is_(True), BattleLog.created_at < before)
+        .group_by(BattleLog.player_id))
+    return {pid: int(points) for pid, points in res.all()}
+
+
 async def last_week(db: AsyncSession, player_id: int):
     start = week_start()
     prev = start - timedelta(days=7)
-    points = dict(await weekly_points(db, prev, start)).get(player_id, 0)
-    return prev.astimezone(TASHKENT).date().isoformat(), league_of(points)
+    # mukofot faqat o'tgan hafta yutganlarga, hafta oxiridagi ligaga qarab
+    played = player_id in dict(await weekly_points(db, prev, start))
+    league = league_of((await total_points(db, start)).get(player_id, 0)) if played else None
+    return prev.astimezone(TASHKENT).date().isoformat(), league
 
 
 @router.get("/leaderboard")
@@ -77,18 +88,20 @@ async def get_leaderboard(
     end = start + timedelta(days=7)
     ranking = await weekly_points(db, start, end)
 
+    totals = await total_points(db, end)
     top = ranking[:50]
     res = await db.execute(select(Player).where(Player.id.in_([pid for pid, _ in top])))
     players = {p.id: p for p in res.scalars().all()}
     entries = []
     for rank, (pid, points) in enumerate(top, start=1):
-        lg = league_of(points)
+        lg = league_of(totals[pid])
         entries.append({"rank": rank, "name": players[pid].display_name, "points": points,
                         "league": lg[1], "icon": lg[2], "is_me": pid == player.id})
 
     my_points = dict(ranking).get(player.id, 0)
-    mine = league_of(my_points)
-    upcoming = next((lg for lg in reversed(LEAGUES) if lg[0] > my_points), None)
+    my_total = totals.get(player.id, 0)
+    mine = league_of(my_total)
+    upcoming = next((lg for lg in reversed(LEAGUES) if lg[0] > my_total), None)
 
     week, prev_league = await last_week(db, player.id)
     claimed = await db.scalar(select(WeeklyReward.id).where(
@@ -98,8 +111,9 @@ async def get_leaderboard(
         "entries": entries,
         "my_rank": next((i for i, (pid, _) in enumerate(ranking, 1) if pid == player.id), None),
         "my_points": my_points,
+        "total_points": my_total,
         "league": f"{mine[2]} {mine[1]}" if mine else "Ligasiz",
-        "next": {"name": upcoming[1], "need": upcoming[0] - my_points} if upcoming else None,
+        "next": {"name": upcoming[1], "need": upcoming[0] - my_total} if upcoming else None,
         "seconds_left": int((end - datetime.now(timezone.utc)).total_seconds()),
         "reward": {"league": prev_league[1], "coins": prev_league[3]} if prev_league and not claimed else None,
     }

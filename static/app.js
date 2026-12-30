@@ -686,7 +686,8 @@ async function loadLeaderboard() {
   const hours = Math.floor((data.seconds_left % 86400) / 3600);
   const head = `
     <div class="glass-card" style="margin-bottom:8px;">
-      <div style="font-weight:900;font-size:16px;">${data.league} • ${data.my_points} ball</div>
+      <div style="font-weight:900;font-size:16px;">${data.league} • ${data.total_points} ball</div>
+      <div style="font-size:12px;color:#7dd3fc;">Bu hafta: ${data.my_points} ball</div>
       <div style="font-size:11px;color:#94a3b8;">
         ${data.my_rank ? `O‘rningiz: #${data.my_rank}` : "Jangda g‘alaba qozonib reytingga kiring"}
         ${data.next ? ` • ${data.next.name} ligasigacha ${data.next.need} ball` : ""}
