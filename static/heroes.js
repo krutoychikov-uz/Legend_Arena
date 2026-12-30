@@ -30,6 +30,15 @@ const imageByHero = {
   desert_emperor: "/static/images/heroes/azar.jpg",
   eternal_frost: "/static/images/heroes/eira.jpg",
   heaven_sovereign: "/static/images/heroes/seraph.jpg",
+  chrono_blade: "/static/images/heroes/raiden.jpg",
+  thunder_lancer: "/static/images/heroes/bront.jpg",
+  halo_archer: "/static/images/heroes/celia.jpg",
+  ice_colossus: "/static/images/heroes/borin.jpg",
+  inferno_beast: "/static/images/heroes/gorak.jpg",
+  phoenix_maiden: "/static/images/heroes/humo.jpg",
+  sky_warden: "/static/images/heroes/orion.jpg",
+  tempest_lord: "/static/images/heroes/kairo.jpg",
+  forest_queen: "/static/images/heroes/elaria.jpg",
 };
 
 const image = imageByHero[hero.code];
