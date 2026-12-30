@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import select
+from datetime import datetime, timezone
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -7,20 +8,36 @@ from app.auth import get_current_player
 from app.database import get_db
 from app.models import BattleLog, Player, PlayerCard, TeamSlot
 from app.schemas import BattleResultOut, BattleStartIn, TrainingTierOut
-from app.services.battle import TRAINING_TIERS, enemy_multiplier, simulate_battle
+from app.services.battle import PAID_WINS_PER_DAY, TRAINING_TIERS, enemy_multiplier, simulate_battle
 from app.services.missions import increment_mission
 from app.services.progression import apply_xp_and_level_up, xp_required_for_level
 
 router = APIRouter(prefix="/api/arena", tags=["arena"])
 
 
+async def wins_today(db: AsyncSession, player_id: int) -> int:
+    start = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
+    res = await db.execute(
+        select(func.count(BattleLog.id)).where(
+            BattleLog.player_id == player_id,
+            BattleLog.opponent_code.in_(list(TRAINING_TIERS)),
+            BattleLog.won.is_(True),
+            BattleLog.created_at >= start,
+        )
+    )
+    return res.scalar_one()
+
+
 @router.get("/tiers", response_model=list[TrainingTierOut])
 async def get_training_tiers(
     _auth_ctx: tuple[Player, bool] = Depends(get_current_player),
+    db: AsyncSession = Depends(get_db),
 ):
     player, _ = _auth_ctx
+    used = min(await wins_today(db, player.id), PAID_WINS_PER_DAY)
     return [
-        TrainingTierOut(**{**tier, "recommended_power": round(
+        TrainingTierOut(**{**tier, "subtitle": f"{tier['subtitle']} • Bugun: {used}/{PAID_WINS_PER_DAY}",
+                           "recommended_power": round(
             tier["recommended_power"] * enemy_multiplier(code, player.level))})
         for code, tier in TRAINING_TIERS.items()
     ]
@@ -50,6 +67,11 @@ async def start_training_battle(
 
     team_tuples = [(s.slot_index, s.player_card, s.player_card.hero) for s in slots]
     sim = simulate_battle(team_tuples, payload.tier_code, player.level)
+
+    # parallel so'rovlar limitni aylanib o'tmasin
+    await db.refresh(player, with_for_update=True)
+    if sim["won"] and await wins_today(db, player.id) >= PAID_WINS_PER_DAY:
+        sim["coins_earned"], sim["xp_earned"] = 5, 10
 
     player.battles_played += 1
     if sim["won"]:

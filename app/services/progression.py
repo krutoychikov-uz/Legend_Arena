@@ -14,7 +14,7 @@ def apply_xp_and_level_up(player: Player, xp_gain: int) -> tuple[bool, int]:
         player.xp -= xp_required_for_level(player.level)
         player.level += 1
         levels_gained += 1
-        player.coins += 50 * player.level
+        player.coins += 100
 
     return levels_gained > 0, levels_gained
 

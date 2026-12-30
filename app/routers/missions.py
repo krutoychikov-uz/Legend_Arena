@@ -52,6 +52,7 @@ async def claim_mission_reward(
 
     day = today_utc_str()
     await ensure_daily_missions(db, player.id)
+    await db.refresh(player, with_for_update=True)
     res = await db.execute(
         select(MissionProgress).where(
             MissionProgress.player_id == player.id,

@@ -117,7 +117,7 @@ async def open_capsule(
             card.copies += 1
             if card.card_level < MAX_CARD_LEVEL:
                 card.card_level += 1
-            bonus_coins = 20 * hero.rarity
+            bonus_coins = 8 * hero.rarity
             total_xp += 25
         else:
             card = PlayerCard(player_id=player.id, hero_id=hero.id, copies=1, card_level=1)

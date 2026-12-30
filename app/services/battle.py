@@ -3,13 +3,15 @@ from dataclasses import dataclass
 from app.models import Hero, PlayerCard
 from app.services.progression import compute_card_stats
 
+PAID_WINS_PER_DAY = 10  # kuniga to'liq mukofotli g'alabalar
+
 TRAINING_TIERS: dict[str, dict] = {
     "tier_1": {
         "code": "tier_1",
         "name": "Dronlar to‘qnashuvi",
         "subtitle": "Akademiya mashq botlari",
         "recommended_power": 190,
-        "reward_coins": 65,
+        "reward_coins": 25,
         "reward_xp": 35,
         "enemies": [
             {"name": "Scout Bot A-1", "element": "Volt", "rarity": 1, "attack": 22, "defense": 14, "speed": 26, "ability": "Static Tap"},
@@ -22,7 +24,7 @@ TRAINING_TIERS: dict[str, dict] = {
         "name": "Kiber nazoratchilar",
         "subtitle": "7-sektor taktik jamoasi",
         "recommended_power": 320,
-        "reward_coins": 115,
+        "reward_coins": 40,
         "reward_xp": 65,
         "enemies": [
             {"name": "Enforcer Striker", "element": "Pyro", "rarity": 2, "attack": 36, "defense": 22, "speed": 35, "ability": "Flare Kick"},
@@ -35,7 +37,7 @@ TRAINING_TIERS: dict[str, dict] = {
         "name": "Oliy sharpalar",
         "subtitle": "Gologramma afsona ustalari",
         "recommended_power": 490,
-        "reward_coins": 190,
+        "reward_coins": 60,
         "reward_xp": 110,
         "enemies": [
             {"name": "Phantom Raiden", "element": "Volt", "rarity": 4, "attack": 54, "defense": 34, "speed": 52, "ability": "Chrono Cut"},
@@ -219,8 +221,8 @@ def simulate_battle(
         coins_earned = tier["reward_coins"]
         xp_earned = tier["reward_xp"]
     else:
-        coins_earned = 15
-        xp_earned = 15
+        coins_earned = 5
+        xp_earned = 10
 
     return {
         "won": won,

@@ -16,7 +16,7 @@ from app.services.progression import apply_xp_and_level_up
 router = Router()
 
 DAILY_LIMIT = 5          # mukofotli duellar soni
-WIN_COINS, WIN_XP = 50, 30
+WIN_COINS, WIN_XP = 30, 30
 TTL = 300                # chaqiruv 5 daqiqa amal qiladi
 done: set[tuple[int, int]] = set()
 
