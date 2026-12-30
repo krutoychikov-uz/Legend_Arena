@@ -7,6 +7,7 @@ from app.auth import get_current_player
 from app.database import get_db
 from app.models import Player, PlayerCard, TeamSlot
 from app.routers.profile import serialize_card
+from app.services.gacha import MAX_CARD_LEVEL
 from app.schemas import PlayerCardOut, TeamSlotOut, TeamUpdateIn
 
 router = APIRouter(prefix="/api", tags=["collection"])
@@ -80,3 +81,30 @@ async def update_team(
 
     await db.commit()
     return out
+
+
+@router.post("/cards/{card_id}/upgrade")
+async def upgrade_card(
+    card_id: int,
+    auth_ctx: tuple[Player, bool] = Depends(get_current_player),
+    db: AsyncSession = Depends(get_db),
+):
+    player, _ = auth_ctx
+    await db.refresh(player, with_for_update=True)  # ikki marta bosishdan himoya
+    res = await db.execute(
+        select(PlayerCard)
+        .where(PlayerCard.id == card_id, PlayerCard.player_id == player.id)
+        .options(selectinload(PlayerCard.hero))
+    )
+    card = res.scalar_one_or_none()
+    if not card:
+        raise HTTPException(status_code=404, detail="Karta topilmadi.")
+    if card.card_level >= MAX_CARD_LEVEL:
+        raise HTTPException(status_code=400, detail="Karta maksimal darajada.")
+    cost = 30 * card.hero.rarity * card.card_level
+    if player.coins < cost:
+        raise HTTPException(status_code=400, detail=f"Tanga yetarli emas: {cost} kerak.")
+    player.coins -= cost
+    card.card_level += 1
+    await db.commit()
+    return {"level": card.card_level, "cost": cost}
