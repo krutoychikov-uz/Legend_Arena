@@ -272,6 +272,20 @@ HERO_CATALOG += [
 ]
 
 
+HERO_CATALOG += [
+    {'code': 'moss_sprite', 'name': 'Momo', 'title': 'Yosunli parichoq', 'element': 'Geo', 'role': 'Vanguard', 'rarity': 1, 'base_attack': 26, 'base_defense': 22, 'base_speed': 24, 'ability_name': 'Yosun to‘ri', 'ability_desc': 'Yosun iplari bilan o‘rab uradi: 1.35x zarar.', 'accent_color': '#a3e635', 'lore': 'Qadimiy toshlar ustida uxlaydi.'},
+    {'code': 'leaf_scout', 'name': 'Faelin', 'title': 'Barg izquvari', 'element': 'Aero', 'role': 'Striker', 'rarity': 1, 'base_attack': 26, 'base_defense': 22, 'base_speed': 24, 'ability_name': 'Barg bo‘roni', 'ability_desc': 'O‘tkir barglar yog‘diradi: 1.35x zarar.', 'accent_color': '#34d399', 'lore': 'Daraxtdan daraxtga sas chiqarmay o‘tadi.'},
+    {'code': 'firefly_fairy', 'name': 'Lili', 'title': 'Yaltiroq qo‘ng‘iz parisi', 'element': 'Volt', 'role': 'Striker', 'rarity': 1, 'base_attack': 26, 'base_defense': 22, 'base_speed': 24, 'ability_name': 'Tungi chaqnash', 'ability_desc': 'Ko‘zni qamashtiruvchi uchqun sochadi: 1.35x zarar.', 'accent_color': '#facc15', 'lore': 'Fonari bilan adashganlarga yo‘l ko‘rsatadi.'},
+    {'code': 'dew_healer', 'name': 'Nerin', 'title': 'Shudring parisi', 'element': 'Cryo', 'role': 'Striker', 'rarity': 2, 'base_attack': 36, 'base_defense': 30, 'base_speed': 30, 'ability_name': 'Muz shudring', 'ability_desc': 'Shudring tomchilari muz o‘qqa aylanadi: 1.35x zarar.', 'accent_color': '#7dd3fc', 'lore': 'Har tongda gullarni uyg‘otadi.'},
+    {'code': 'thorn_archer', 'name': 'Sylas', 'title': 'Tikan kamonchisi', 'element': 'Geo', 'role': 'Striker', 'rarity': 2, 'base_attack': 36, 'base_defense': 30, 'base_speed': 30, 'ability_name': 'Tikanli o‘q', 'ability_desc': 'Ildiz otadigan o‘q uzadi: 1.35x zarar.', 'accent_color': '#a3e635', 'lore': 'Bitta o‘qi bilan butun butani o‘stiradi.'},
+    {'code': 'ember_bloom', 'name': 'Ruhsora', 'title': 'Olovgul parisi', 'element': 'Pyro', 'role': 'Striker', 'rarity': 3, 'base_attack': 48, 'base_defense': 38, 'base_speed': 38, 'ability_name': 'Olov gulbargi', 'ability_desc': 'Yonuvchi gulbarglar girdobi: 1.35x zarar.', 'accent_color': '#fb7185', 'lore': 'U raqsga tushsa, qizil gullar ochiladi.'},
+    {'code': 'moon_dancer', 'name': 'Ithil', 'title': 'Oy raqqosi', 'element': 'Void', 'role': 'Striker', 'rarity': 3, 'base_attack': 48, 'base_defense': 38, 'base_speed': 38, 'ability_name': 'Oy soyasi', 'ability_desc': 'Soyadan chiqib kutilmagan zarba beradi: 1.35x zarar.', 'accent_color': '#a78bfa', 'lore': 'Faqat oy nurida ko‘rinadi.'},
+    {'code': 'stag_knight', 'name': 'Eldan', 'title': 'Kiyik ritsari', 'element': 'Geo', 'role': 'Vanguard', 'rarity': 4, 'base_attack': 62, 'base_defense': 50, 'base_speed': 46, 'ability_name': 'Shox zarbi', 'ability_desc': 'Muqaddas kiyik kuchi bilan yoradi: 1.35x zarar.', 'accent_color': '#a3e635', 'lore': 'O‘rmon darvozasining sodiq qo‘riqchisi.'},
+    {'code': 'crystal_seer', 'name': 'Aelwen', 'title': 'Billur bashoratchi', 'element': 'Prism', 'role': 'Striker', 'rarity': 4, 'base_attack': 62, 'base_defense': 50, 'base_speed': 46, 'ability_name': 'Kamalak nuri', 'ability_desc': 'Billurdan o‘tgan nur bilan uradi: 1.35x zarar.', 'accent_color': '#e879f9', 'lore': 'Barglar shivirida kelajakni eshitadi.'},
+    {'code': 'forest_queen', 'name': 'Elaria', 'title': 'O‘rmon malikasi', 'element': 'Solar', 'role': 'Striker', 'rarity': 5, 'base_attack': 80, 'base_defense': 64, 'base_speed': 58, 'ability_name': 'Hayot daraxti', 'ability_desc': 'Ulug‘ daraxt nurini yog‘diradi: 1.35x zarar.', 'accent_color': '#fbbf24', 'lore': 'Abadiy O‘rmonning yuragi u bilan uradi.'},
+]
+
+
 async def seed_heroes(db: AsyncSession) -> None:
     existing = await db.execute(select(Hero.code))
     existing_codes = set(existing.scalars().all())

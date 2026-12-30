@@ -64,8 +64,8 @@ async function renderWorlds() {
     grid.innerHTML = worlds.map((w) => {
       const done = w.owned.length;
       const pct = Math.round((done / w.total) * 100);
-      const color = { origin: "#ffb703", shadow: "#a78bfa", ice: "#38bdf8", fire: "#fb7185", sky: "#5eead4" }[w.id] || "#ffb703";
-      const emoji = { origin: "🌟", shadow: "🌘", ice: "❄️", fire: "🔥", sky: "🏰" }[w.id] || "🌟";
+      const color = { origin: "#ffb703", shadow: "#a78bfa", ice: "#38bdf8", fire: "#fb7185", sky: "#5eead4", forest: "#4ade80" }[w.id] || "#ffb703";
+      const emoji = { origin: "🌟", shadow: "🌘", ice: "❄️", fire: "🔥", sky: "🏰", forest: "🌳" }[w.id] || "🌟";
       return `
       <article class="world-card" style="--world-accent:${color}">
         <div class="world-card-top"><span class="world-emoji">${emoji}</span><span class="world-status">${done}/${w.total}</span></div>

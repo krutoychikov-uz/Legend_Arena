@@ -10,6 +10,7 @@ for _wid, _world, _name, _element, _ability, _atk, _def, _spd, _hp, _first, _dai
     ("ice", "Muz saltanati", "Muz Ajdari", "Cryo", "Qor bo‘roni", 70, 40, 40, 1650, 400, 100),
     ("fire", "Olov cho‘li", "Olov Shohi", "Pyro", "Alanga yomg‘iri", 84, 46, 46, 2100, 500, 120),
     ("sky", "Osmon qal’asi", "Bo‘ron Qiroli", "Aero", "Samo g‘azabi", 98, 54, 52, 2700, 700, 150),
+    ("forest", "Abadiy O‘rmon", "Chirigan Daraxt", "Void", "Ildiz changali", 106, 58, 50, 3100, 900, 180),
 ]:
     BOSSES[f"boss_{_wid}"] = {
         "world": _world, "name": _name, "element": _element, "ability": _ability,

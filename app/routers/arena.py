@@ -112,7 +112,7 @@ async def start_training_battle(
     )
 
 
-REWARDS = {"origin": 500, "shadow": 300, "ice": 700, "fire": 900, "sky": 1200}
+REWARDS = {"origin": 500, "shadow": 300, "ice": 700, "fire": 900, "sky": 1200, "forest": 1500}
 
 
 async def world_state(db: AsyncSession, player_id: int) -> list[dict]:
