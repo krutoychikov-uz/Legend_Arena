@@ -677,28 +677,45 @@ async function loadMissions() {
   });
 }
 
+const esc = (t) => String(t).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
 async function loadLeaderboard() {
   const data = await api("/api/leaderboard");
   const container = document.getElementById("leaderboard-list");
-  container.innerHTML = data.entries
+  const days = Math.floor(data.seconds_left / 86400);
+  const hours = Math.floor((data.seconds_left % 86400) / 3600);
+  const head = `
+    <div class="glass-card" style="margin-bottom:8px;">
+      <div style="font-weight:900;font-size:16px;">${data.league} • ${data.my_points} ball</div>
+      <div style="font-size:11px;color:#94a3b8;">
+        ${data.my_rank ? `O‘rningiz: #${data.my_rank}` : "Jangda g‘alaba qozonib reytingga kiring"}
+        ${data.next ? ` • ${data.next.name} ligasigacha ${data.next.need} ball` : ""}
+      </div>
+      <div style="font-size:11px;color:#fcd34d;">⏳ Hafta tugashiga: ${days} kun ${hours} soat</div>
+      ${data.reward ? `<button class="btn btn-primary btn-full" id="btn-claim-week">🎁 ${data.reward.league} mukofoti: ${data.reward.coins} ◆</button>` : ""}
+    </div>`;
+  const rows = data.entries
     .map(
       (e) => `
       <div class="glass-card lb-row ${e.is_me ? "me" : ""}">
         <div class="lb-left">
           <div class="rank-badge">#${e.rank}</div>
           <div>
-            <div style="font-weight:800;font-size:13px;">${e.display_name} ${e.is_me ? "(You)" : ""}</div>
-            <div style="font-size:11px;color:#94a3b8;">@${e.username} • ${e.wins} Wins</div>
+            <div style="font-weight:800;font-size:13px;">${esc(e.name)} ${e.is_me ? "(Siz)" : ""}</div>
+            <div style="font-size:11px;color:#94a3b8;">${e.icon} ${e.league}</div>
           </div>
         </div>
-        <div style="text-align:right;">
-          <div style="font-weight:800;font-size:13px;color:#7dd3fc;">Lv.${e.level}</div>
-          <div style="font-size:11px;color:#fcd34d;">PWR ${e.squad_power}</div>
-        </div>
-      </div>
-    `
+        <div style="font-weight:800;font-size:13px;color:#7dd3fc;">${e.points} ball</div>
+      </div>`
     )
     .join("");
+  container.innerHTML = head + (rows || `<div class="glass-card">Bu hafta hali hech kim ball olmadi.</div>`);
+
+  document.getElementById("btn-claim-week")?.addEventListener("click", async (ev) => {
+    ev.currentTarget.disabled = true;
+    await api("/api/leaderboard/claim", { method: "POST" });
+    location.reload();
+  });
 }
 
 function bindEvents() {

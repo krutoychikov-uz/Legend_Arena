@@ -1,62 +1,111 @@
-from fastapi import APIRouter, Depends
-from sqlalchemy import select
+from datetime import datetime, timedelta, timezone
+
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import selectinload
 
 from app.auth import get_current_player
 from app.database import get_db
-from app.models import Player, PlayerCard, TeamSlot
-from app.schemas import LeaderboardEntryOut, LeaderboardOut
-from app.services.progression import compute_card_stats
+from app.models import BattleLog, Player, WeeklyReward
 
 router = APIRouter(prefix="/api", tags=["leaderboard"])
 
+TASHKENT = timezone(timedelta(hours=5))
+# (kerakli ball, nomi, belgi, hafta mukofoti) — yuqoridan pastga
+LEAGUES = [
+    (5000, "Afsona", "👑", 1500),
+    (3000, "Olmos", "💎", 800),
+    (1500, "Oltin", "🥇", 400),
+    (500, "Kumush", "🥈", 200),
+    (1, "Bronza", "🥉", 80),
+]
 
-@router.get("/leaderboard", response_model=LeaderboardOut)
+
+def week_start() -> datetime:
+    """Joriy haftaning dushanbasi 00:00 (Toshkent), UTC ko'rinishida."""
+    now = datetime.now(TASHKENT)
+    monday = (now - timedelta(days=now.weekday())).replace(hour=0, minute=0, second=0, microsecond=0)
+    return monday.astimezone(timezone.utc)
+
+
+def league_of(points: int):
+    return next((lg for lg in LEAGUES if points >= lg[0]), None)
+
+
+async def weekly_points(db: AsyncSession, start: datetime, end: datetime) -> list[tuple[int, int]]:
+    # faqat mukofotli g'alabalar (coins > 5), shuning uchun cheksiz "farm" qilib bo'lmaydi
+    total = func.sum(BattleLog.xp_earned)
+    res = await db.execute(
+        select(BattleLog.player_id, total)
+        .where(BattleLog.won.is_(True), BattleLog.coins_earned > 5,
+               BattleLog.created_at >= start, BattleLog.created_at < end)
+        .group_by(BattleLog.player_id)
+        .order_by(total.desc(), func.max(BattleLog.created_at))
+    )
+    return [(pid, int(points)) for pid, points in res.all()]
+
+
+async def last_week(db: AsyncSession, player_id: int):
+    start = week_start()
+    prev = start - timedelta(days=7)
+    points = dict(await weekly_points(db, prev, start)).get(player_id, 0)
+    return prev.astimezone(TASHKENT).date().isoformat(), league_of(points)
+
+
+@router.get("/leaderboard")
 async def get_leaderboard(
     auth_ctx: tuple[Player, bool] = Depends(get_current_player),
     db: AsyncSession = Depends(get_db),
 ):
-    current_player, _ = auth_ctx
+    player, _ = auth_ctx
+    start = week_start()
+    end = start + timedelta(days=7)
+    ranking = await weekly_points(db, start, end)
 
-    res = await db.execute(
-        select(Player)
-        .options(
-            selectinload(Player.team_slots)
-            .selectinload(TeamSlot.player_card)
-            .selectinload(PlayerCard.hero)
-        )
-        .order_by(Player.level.desc(), Player.xp.desc(), Player.wins.desc())
-        .limit(50)
-    )
-    players = res.scalars().all()
+    top = ranking[:50]
+    res = await db.execute(select(Player).where(Player.id.in_([pid for pid, _ in top])))
+    players = {p.id: p for p in res.scalars().all()}
+    entries = []
+    for rank, (pid, points) in enumerate(top, start=1):
+        lg = league_of(points)
+        entries.append({"rank": rank, "name": players[pid].display_name, "points": points,
+                        "league": lg[1], "icon": lg[2], "is_me": pid == player.id})
 
-    entries: list[LeaderboardEntryOut] = []
-    my_rank: int | None = None
+    my_points = dict(ranking).get(player.id, 0)
+    mine = league_of(my_points)
+    upcoming = next((lg for lg in reversed(LEAGUES) if lg[0] > my_points), None)
 
-    for idx, p in enumerate(players, start=1):
-        squad_power = 0
-        for slot in p.team_slots:
-            if slot.player_card and slot.player_card.hero:
-                stats = compute_card_stats(slot.player_card.hero, slot.player_card.card_level)
-                squad_power += stats["power"]
+    week, prev_league = await last_week(db, player.id)
+    claimed = await db.scalar(select(WeeklyReward.id).where(
+        WeeklyReward.player_id == player.id, WeeklyReward.week == week))
 
-        is_me = p.id == current_player.id
-        if is_me:
-            my_rank = idx
+    return {
+        "entries": entries,
+        "my_rank": next((i for i, (pid, _) in enumerate(ranking, 1) if pid == player.id), None),
+        "my_points": my_points,
+        "league": f"{mine[2]} {mine[1]}" if mine else "Ligasiz",
+        "next": {"name": upcoming[1], "need": upcoming[0] - my_points} if upcoming else None,
+        "seconds_left": int((end - datetime.now(timezone.utc)).total_seconds()),
+        "reward": {"league": prev_league[1], "coins": prev_league[3]} if prev_league and not claimed else None,
+    }
 
-        entries.append(
-            LeaderboardEntryOut(
-                rank=idx,
-                player_id=p.id,
-                username=p.username,
-                display_name=p.display_name,
-                level=p.level,
-                xp=p.xp,
-                wins=p.wins,
-                squad_power=squad_power,
-                is_me=is_me,
-            )
-        )
 
-    return LeaderboardOut(entries=entries, my_rank=my_rank)
+@router.post("/leaderboard/claim")
+async def claim_weekly_reward(
+    auth_ctx: tuple[Player, bool] = Depends(get_current_player),
+    db: AsyncSession = Depends(get_db),
+):
+    player, _ = auth_ctx
+    week, lg = await last_week(db, player.id)
+    if not lg:
+        raise HTTPException(status_code=400, detail="O‘tgan hafta uchun mukofot yo‘q.")
+    await db.refresh(player, with_for_update=True)
+    db.add(WeeklyReward(player_id=player.id, week=week))
+    player.coins += lg[3]
+    try:
+        await db.commit()
+    except IntegrityError:
+        await db.rollback()
+        raise HTTPException(status_code=400, detail="Mukofot allaqachon olingan.")
+    return {"reward": lg[3]}

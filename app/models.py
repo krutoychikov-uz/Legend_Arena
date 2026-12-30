@@ -176,3 +176,12 @@ class Referral(Base):
     invitee_telegram_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
     inviter_telegram_id: Mapped[int] = mapped_column(BigInteger, index=True, nullable=False)
     rewarded: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+
+
+class WeeklyReward(Base):
+    __tablename__ = "weekly_rewards"
+    __table_args__ = (UniqueConstraint("player_id", "week"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    player_id: Mapped[int] = mapped_column(ForeignKey("players.id", ondelete="CASCADE"), nullable=False, index=True)
+    week: Mapped[str] = mapped_column(String(10), nullable=False)
