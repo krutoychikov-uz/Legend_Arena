@@ -39,6 +39,9 @@ const imageByHero = {
   sky_warden: "/static/images/heroes/orion.jpg",
   tempest_lord: "/static/images/heroes/kairo.jpg",
   forest_queen: "/static/images/heroes/elaria.jpg",
+  snow_guard: "/static/images/heroes/ulva.jpg",
+  moss_sprite: "/static/images/heroes/momo.jpg",
+  leaf_scout: "/static/images/heroes/faelin.jpg",
 };
 
 const image = imageByHero[hero.code];
